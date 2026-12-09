@@ -118,13 +118,33 @@ svg text{font-family:"Barlow Condensed",Barlow,sans-serif;pointer-events:none}
 .rr{display:grid;grid-template-columns:44px 52px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px}
 .rr.bn{grid-template-columns:44px 52px minmax(0,1fr) minmax(0,1fr)}
 .pos{font:700 14px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center;background:rgba(255,255,255,.08);border-radius:999px;padding:4px 0}
-input[type=text],select{font:16px Barlow,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:inset 0 1px 2px rgba(0,0,0,.15);border-radius:14px;min-height:42px;padding:0 11px;width:100%}
+input[type=text],input[type=email],input[type=password],select{font:16px Barlow,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:inset 0 1px 2px rgba(0,0,0,.15);border-radius:14px;min-height:42px;padding:0 11px;width:100%}
 select option{color:#111}
 input::placeholder{color:rgba(236,246,239,.5)}
 input.num{text-align:center;font-weight:600}
 .sub{font-size:14px;color:var(--mute);margin:12px 0 6px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .save{display:flex;gap:6px}
+.acct{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acct[hidden]{display:none}
+.acct .who{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);min-width:0}
+.acct .who b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.acct .who i{width:9px;height:9px;border-radius:50%;background:#5ee08a;box-shadow:0 0 0 3px rgba(94,224,138,.18);flex:none}
+.acct .who i.off{background:#f5c04a;box-shadow:0 0 0 3px rgba(245,192,74,.18)}
+.authm{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(3,14,8,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.authm[hidden]{display:none}
+.authm .card{width:min(420px,100%);padding:22px;border-radius:28px;display:flex;flex-direction:column;gap:12px}
+.authm h3{margin:0;font:700 26px 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.2px}
+.authm p{margin:0;color:var(--mute);font-size:15px;line-height:1.4}
+.authm .tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.18)}
+.authm .tabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 15px Barlow,sans-serif;cursor:pointer}
+.authm .tabs button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#0d1712}
+.authm label[hidden]{display:none}
+.authm label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.authm input{min-height:48px;font-size:17px}
+.authm .err{color:#ffb4b4;font-size:14px;min-height:18px}
+.authm .row{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:4px}
+.authm .row .btn{min-height:46px;padding:0 20px}
 .cst{font:600 13px Barlow,sans-serif;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--mute);white-space:nowrap}
 .cst[data-s=cloud]{background:rgba(120,230,160,.2);color:#d9ffe6}
 .cst[data-s=local]{background:rgba(255,200,80,.18);color:#ffe9b8}
@@ -208,6 +228,7 @@ input.num{text-align:center;font-weight:600}
     <header class="head">
       <h1 style="display:flex;align-items:center;gap:12px"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPiA8ZGVmcz4gPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJmYTM1YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBjNDUyNyIvPjwvbGluZWFyR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0iZ2wiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjI4Ii8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+IDxjbGlwUGF0aCBpZD0iYyI+PHJlY3Qgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTAyNCIgcng9IjIyOCIvPjwvY2xpcFBhdGg+IDxyYWRpYWxHcmFkaWVudCBpZD0idGsiIGN4PSIuNCIgY3k9Ii4zIiByPSIuOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiMGVmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGE2YWEzIi8+PC9yYWRpYWxHcmFkaWVudD4gPHJhZGlhbEdyYWRpZW50IGlkPSJ0ciIgY3g9Ii40IiBjeT0iLjMiIHI9Ii44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjZiNzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjMjJhMzYiLz48L3JhZGlhbEdyYWRpZW50PiA8L2RlZnM+IDxnIGNsaXAtcGF0aD0idXJsKCNjKSI+IDxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIGZpbGw9InVybCgjYmcpIi8+IDxnIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii4wNiI+PHJlY3QgeT0iMCIgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTI4Ii8+PHJlY3QgeT0iMjU2IiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMjgiLz48cmVjdCB5PSI1MTIiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEyOCIvPjxyZWN0IHk9Ijc2OCIgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTI4Ii8+PC9nPiA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMjIiIHN0cm9rZS1vcGFjaXR5PSIuOSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+IDxyZWN0IHg9IjE1MCIgeT0iMTEwIiB3aWR0aD0iNzI0IiBoZWlnaHQ9IjgwNCIgcng9IjE4Ii8+IDxsaW5lIHgxPSIxNTAiIHkxPSI1MTIiIHgyPSI4NzQiIHkyPSI1MTIiLz4gPGNpcmNsZSBjeD0iNTEyIiBjeT0iNTEyIiByPSIxMDQiLz4gPHBhdGggZD0iTTM1MiAxMTB2MTUwaDMyMFYxMTAiLz4gPHBhdGggZD0iTTM1MiA5MTRWNzY0aDMyMHYxNTAiLz4gPC9nPiA8Y2lyY2xlIGN4PSI1MTIiIGN5PSI1MTIiIHI9IjE0IiBmaWxsPSIjZmZmIi8+IDxwYXRoIGQ9Ik0zMTggNjQwIEMgNDcwIDY0MCwgNzIwIDYwMCwgNzI0IDMwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjU4IDQyIi8+IDxwYXRoIGQ9Ik02NzIgMzQwIEwgNzI2IDI3MCBMIDc3OCAzNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+IDxnPiA8Y2lyY2xlIGN4PSI0ODAiIGN5PSI0MjAiIHI9IjY4IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgOSkiLz4gPGNpcmNsZSBjeD0iNDgwIiBjeT0iNDIwIiByPSI2OCIgZmlsbD0idXJsKCN0cikiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxMyIvPiA8Y2lyY2xlIGN4PSIzMDAiIGN5PSI3MDAiIHI9Ijg4IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMTApIi8+IDxjaXJjbGUgY3g9IjMwMCIgY3k9IjcwMCIgcj0iODgiIGZpbGw9InVybCgjdGspIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTYiLz4gPC9nPiA8cmVjdCB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiBmaWxsPSJ1cmwoI2dsKSIvPiA8L2c+IDwvc3ZnPg==" alt="" width="40" height="40" style="border-radius:10px;flex:none">Pitchside</h1>
       <p>Escale seu time, altere a formação e crie jogadas personalizadas.</p>
+      <div class="acct" id="acct" hidden></div>
     </header>
     <aside class="side" id="side"></aside>
   </div>
@@ -258,6 +279,18 @@ input.num{text-align:center;font-weight:600}
       <div class="foot glass" id="foot"><span class="vs" id="vs"></span><span class="hint" id="hint">Arraste os jogadores. Toque duas vezes em um jogador para mostrar para onde ele vai. Toque numa seta para apagar.</span></div>
     </div>
   </main>
+</div>
+<div class="authm" id="authm" hidden role="dialog" aria-modal="true" aria-labelledby="au-t">
+  <form class="card glass" id="auform" novalidate>
+    <h3 id="au-t">Sua conta Pitchside</h3>
+    <p>Entre para guardar escalação, nomes, cores, táticas e jogadas na nuvem e abrir em qualquer aparelho.</p>
+    <div class="tabs" role="group"><button type="button" data-au="login" aria-pressed="true">Entrar</button><button type="button" data-au="signup" aria-pressed="false">Criar conta</button></div>
+    <label id="au-nmw" hidden>Seu nome (opcional)<input type="text" id="au-nm" autocomplete="name" maxlength="60"></label>
+    <label>E-mail<input type="email" id="au-em" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
+    <label>Senha<input type="password" id="au-pw" autocomplete="current-password" minlength="6" required></label>
+    <div class="err" id="au-err" role="alert"></div>
+    <div class="row"><button type="button" class="btn" id="au-x">Agora não</button><button type="submit" class="btn go" id="au-go">Entrar</button></div>
+  </form>
 </div>
 <script>
 {
@@ -384,12 +417,13 @@ function fresh(mode){
   const s={mode,myF,opF,my,op,ball:[.5,.5],arrows:[],chalk:[]};
   return s;
 }
+const S0=()=>Object.assign({react:true,showOp:true,names:true,myC:STRIPE,opC:'#e63946',roster:NAMES.map(r=>r.slice()),tool:'move'},fresh(7));
 let S=Object.assign({react:true,showOp:true,names:true,myC:STRIPE,opC:'#e63946',roster:NAMES.map(r=>r.slice()),tool:'move'},fresh(7));
 const drags=new Map();let H=[],G=null,drag=null,play=null,saved=[];
 let cloud=null,cloudState='wait';
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const storeSaved=()=>{try{localStorage.setItem(KS,JSON.stringify(saved))}catch(e){}};
-function cloudLabel(){return{wait:'Conectando à nuvem…',sync:'Sincronizando…',cloud:'Salvas na nuvem',local:'Só neste aparelho'}[cloudState]}
+function cloudLabel(){return{wait:'Conectando à nuvem…',sync:'Sincronizando…',cloud:'Salvas na nuvem',acct:'Salvas na sua conta',local:'Só neste aparelho'}[cloudState]}
 function setCloud(st){cloudState=st;const el=document.getElementById('cstat');if(el){el.textContent=cloudLabel();el.dataset.s=st}}
 function upload(x){
   if(!cloud)return;x.id=x.id||newId();x.t=x.t||Date.now();
@@ -403,7 +437,66 @@ function delSaved(k){
   const x=saved[k];if(!x)return;saved.splice(k,1);storeSaved();
   if(cloud&&x.id)cloud.col.doc(x.id).delete().catch(()=>toast('Não deu para apagar na nuvem agora.'));
 }
+// ---- Conta Pitchside (servidor na Cloudflare) ----
+const API=(localStorage.getItem('pitchside-api')||'https://pitchside-api.lushiriu.workers.dev').replace(/\/$/,''),KA='pitchside-auth',KD='pitchside-dirty';
+const inClaude=!!window.claude?.use;
+let acct=null;try{acct=JSON.parse(localStorage.getItem(KA)||'null')}catch(e){}
+let pushT=0,pushing=false,online=true;
+async function api(method,path,body){
+  const r=await fetch(API+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(acct?{Authorization:'Bearer '+acct.token}:{})},body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch(e){}
+  if(r.status==401&&acct&&path!='/login'){localOut();toast('Sua sessão expirou. Entre de novo para continuar salvando na conta.')}
+  if(!r.ok)throw Object.assign(new Error(d.error||'Erro '+r.status),{status:r.status});
+  return d;
+}
+const stateOut=()=>{const o=JSON.parse(JSON.stringify(S));delete o.tool;return o};
+function queuePush(){try{localStorage.setItem(KD,'1')}catch(e){}clearTimeout(pushT);pushT=setTimeout(pushState,1500)}
+async function pushState(){if(!acct)return;if(pushing){queuePush();return}pushing=true;
+  try{await api('PUT','/state',{state:stateOut()});localStorage.removeItem(KD);setOnline(true)}catch(e){if(!e.status)setOnline(false)}finally{pushing=false}}
+function setOnline(v){if(online==v)return;online=v;acctUI()}
+let apiQ=Promise.resolve();const qd=f=>{const r=apiQ.then(f,f);apiQ=r.catch(()=>{});return r};
+const apiCloud={col:{doc:id=>({set:o=>qd(()=>api('PUT','/plays/'+id,o)),delete:()=>qd(()=>api('DELETE','/plays/'+id))})}};
+async function syncAcct(first,isNew){
+  cloud=apiCloud;setCloud('sync');
+  try{
+    const st=await api('GET','/state');
+    const dirty=localStorage.getItem(KD)=='1';
+    if(st.state&&st.state.mode&&st.state.my&&!(dirty&&!first)){const keep={giz:S.giz};Object.assign(S,S0(),st.state,keep);S.lk2=1;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}localStorage.removeItem(KD);H=[];play=null;all()}
+    else if(isNew||dirty)await api('PUT','/state',{state:stateOut()}),localStorage.removeItem(KD);
+    const pl=await api('GET','/plays');
+    const list=(pl.plays||[]).map(v=>{try{const s=JSON.parse(v.json);if(!s||!s.mode||!s.my)return null;return{id:v.id,name:String(v.name||'Jogada'),t:+v.t||0,s,up:true}}catch(e){return null}}).filter(Boolean);
+    const ids=new Set(list.map(x=>x.id)),pend=saved.filter(x=>!ids.has(x.id)&&(first||!x.up));
+    pend.forEach(x=>{x.up=false;upload(x);list.push(x)});
+    saved=list.sort((a,b)=>b.t-a.t);storeSaved();setCloud('acct');setOnline(true);side();fsbar();acctUI();
+  }catch(e){if(e.status==401)return;setCloud('local');setOnline(false);acctUI()}
+}
+function localOut(){acct=null;cloud=null;try{localStorage.removeItem(KA);localStorage.removeItem(KD);localStorage.removeItem(K);localStorage.removeItem(KS)}catch(e){}
+  S=S0();S.lk2=1;saved=[];H=[];play=null;setCloud('local');all();acctUI()}
+async function logout(){if(!acct)return;clearTimeout(pushT);if(localStorage.getItem(KD)=='1')await pushState().catch(()=>{});
+  const a=acct;api('POST','/logout').catch(()=>{});localOut();toast(`Você saiu da conta ${a.email}. Seus dados continuam salvos na nuvem.`)}
+function acctUI(){const el=$('acct');if(!el)return;if(inClaude){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=acct?`<span class="who"><i class="${online?'':'off'}"></i><span>${online?'Conta':'Sem internet · salvando aqui'}</span> <b>${esc(acct.name||acct.email)}</b></span><button class="btn" id="acct-out">Sair</button>`
+    :`<button class="btn go" id="acct-in">Entrar ou criar conta</button><span class="who">para salvar na nuvem</span>`;}
+let auMode='login';
+function openAuth(m){auMode=m||'login';$('authm').hidden=false;auUI();setTimeout(()=>$(auMode=='signup'?'au-nm':'au-em').focus(),50)}
+function auUI(){document.querySelectorAll('[data-au]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.au==auMode));$('au-nmw').hidden=auMode!='signup';
+  $('au-go').textContent=auMode=='signup'?'Criar conta':'Entrar';$('au-pw').autocomplete=auMode=='signup'?'new-password':'current-password';$('au-err').textContent=''}
+async function doAuth(e){e.preventDefault();const em=$('au-em').value.trim(),pw=$('au-pw').value,nm=$('au-nm').value.trim(),er=$('au-err'),go=$('au-go');
+  if(!em||!pw){er.textContent='Preencha e-mail e senha.';return}if(auMode=='signup'&&pw.length<6){er.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+  go.disabled=true;er.textContent='';
+  try{const d=await api('POST',auMode=='signup'?'/signup':'/login',{email:em,password:pw,name:nm});
+    acct={token:d.token,email:d.user.email,name:d.user.name||''};localStorage.setItem(KA,JSON.stringify(acct));$('authm').hidden=true;$('au-pw').value='';
+    acctUI();await syncAcct(true,auMode=='signup');toast(auMode=='signup'?'Conta criada. Sua escalação e suas jogadas agora ficam salvas na nuvem.':`Bem-vindo de volta${acct.name?', '+acct.name:''}. Seus dados foram carregados.`)}
+  catch(x){er.textContent=x.status?x.message:'Sem conexão com o servidor. Verifique a internet e tente de novo.'}finally{go.disabled=false}}
+document.addEventListener('click',e=>{const t=e.target.closest('#acct-in,#acct-out,[data-au],#au-x');if(!t)return;
+  if(t.id=='acct-in')openAuth('login');else if(t.id=='acct-out')logout();else if(t.id=='au-x')$('authm').hidden=true;else{auMode=t.dataset.au;auUI()}});
+$('auform').addEventListener('submit',doAuth);
+$('authm').addEventListener('click',e=>{if(e.target.id=='authm')$('authm').hidden=true});
+window.addEventListener('online',()=>{if(acct)syncAcct(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&acct&&localStorage.getItem(KD)=='1')pushState()});
+
 async function initCloud(){
+  if(!inClaude){acctUI();if(acct){syncAcct(false);return}setCloud('local');return}
   try{
     const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
     if(!db||!user){setCloud('local');return}
@@ -421,7 +514,7 @@ async function initCloud(){
   }catch(e){setCloud('local')}
 }
 
-const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(acct)queuePush()};
 const snap=()=>JSON.stringify({chalk:S.chalk||[],my:S.my,op:S.op,ball:S.ball,arrows:S.arrows,roster:S.roster,myF:S.myF,opF:S.opF});
 const push=()=>{H.push(snap());if(H.length>60)H.shift()};
 function undo(){const v=H.pop();if(!v)return;Object.assign(S,JSON.parse(v));play=null;all()}

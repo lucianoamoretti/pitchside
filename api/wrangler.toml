@@ -1,0 +1,11 @@
+name = "pitchside-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://lucianoamoretti.github.io"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "58b25beeb4764449af9114a58d90f74c"
