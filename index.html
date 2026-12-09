@@ -131,6 +131,31 @@ input.num{text-align:center;font-weight:600}
 .acct .who b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
 .acct .who i{width:9px;height:9px;border-radius:50%;background:#5ee08a;box-shadow:0 0 0 3px rgba(94,224,138,.18);flex:none}
 .acct .who i.off{background:#f5c04a;box-shadow:0 0 0 3px rgba(245,192,74,.18)}
+.welc{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,rgba(47,163,92,.55),rgba(3,20,10,.88) 70%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.welc[hidden],.welc [hidden]{display:none!important}
+.welc .pane{display:flex;flex-direction:column;gap:12px}
+.welc .card{width:min(420px,100%);padding:30px 24px 24px;border-radius:32px;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:center}
+.welc .logo{width:76px;height:76px;border-radius:19px;margin:0 auto 2px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.welc h2,.welc h3{margin:0;text-align:center;display:block;min-height:0;font:700 34px 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.2px}
+.welc h3{font-size:28px}
+.welc p{margin:0;color:var(--mute);font-size:16px;line-height:1.45}
+.welc p b{color:var(--ink)}
+.welc .prov{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.welc .pv{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 52px;border:0;border-radius:16px;background:linear-gradient(180deg,#fff,#eef3ef);color:#111;font:600 17px Barlow,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(0,0,0,.22);transition:transform .1s}
+.welc .pv:active{transform:scale(.98)}
+.welc .pv:disabled{opacity:.6;cursor:progress}
+.welc .pv svg{position:absolute;left:18px;top:50%;width:22px;height:22px;transform:translateY(-50%)}
+.welc .pv:focus-visible,.welc .guest:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.welc .or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:4px 0}
+.welc .or:before,.welc .or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.22)}
+.welc .guest{min-height:50px;justify-content:center;font-size:16px}
+.welc .err{color:#ffb4b4;font-size:14px;min-height:0}
+.welc .err:empty{display:none}
+.welc .row{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.welc .row .btn{min-height:48px;padding:0 20px}
+.welc .warn{display:flex;flex-direction:column;gap:12px}
+.welc .warn .ic{width:52px;height:52px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(245,192,74,.18);color:#f5c04a}
+.welc .warn .ic svg{width:28px;height:28px}
 .authm{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(3,14,8,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .authm[hidden]{display:none}
 .authm .card{width:min(420px,100%);padding:22px;border-radius:28px;display:flex;flex-direction:column;gap:12px}
@@ -280,6 +305,32 @@ input.num{text-align:center;font-weight:600}
     </div>
   </main>
 </div>
+<div class="welc" id="welc" hidden role="dialog" aria-modal="true" aria-labelledby="wl-t">
+  <div class="card glass">
+    <div class="pane" id="wl-main">
+      <img class="logo" id="wl-logo" alt="">
+      <h2 id="wl-t">Pitchside</h2>
+      <p>Entre para salvar sua escalação, nomes dos jogadores e jogadas, e abrir em qualquer aparelho.</p>
+      <div class="prov">
+        <button type="button" class="pv" data-pv="apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M16.37 12.6c-.02-2.4 1.96-3.55 2.05-3.6-1.12-1.63-2.86-1.86-3.48-1.88-1.48-.15-2.89.87-3.64.87-.75 0-1.91-.85-3.14-.83-1.62.02-3.11.94-3.94 2.39-1.68 2.92-.43 7.24 1.21 9.6.8 1.16 1.75 2.46 3 2.41 1.2-.05 1.66-.78 3.11-.78 1.46 0 1.86.78 3.13.75 1.3-.02 2.12-1.18 2.91-2.34.92-1.34 1.3-2.64 1.32-2.71-.03-.01-2.53-.97-2.55-3.86zM13.98 5.55c.66-.8 1.11-1.92.99-3.03-.95.04-2.11.64-2.79 1.43-.61.71-1.15 1.84-1.01 2.93 1.06.08 2.15-.54 2.81-1.33z"/></svg>Continuar com Apple</button>
+        <button type="button" class="pv" data-pv="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar com Google</button>
+        <button type="button" class="pv" data-pv="meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.95.92-1.95 1.87V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 24 12z"/><path fill="#fff" d="M16.67 15.47 17.2 12h-3.33V9.75c0-.95.46-1.87 1.95-1.87h1.51V4.93s-1.37-.24-2.68-.24c-2.74 0-4.53 1.66-4.53 4.67V12H7.08v3.47h3.04v8.38a12 12 0 0 0 3.75 0v-8.38z"/></svg>Continuar com Facebook</button>
+        <button type="button" class="pv" data-pv="email"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1d3a2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Continuar com e-mail</button>
+      </div>
+      <div class="err" id="wl-err" role="alert"></div>
+      <div class="or">ou</div>
+      <button type="button" class="btn gl guest" id="wl-guest">Continuar sem login</button>
+    </div>
+    <div class="warn" id="wl-warn" hidden>
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></div>
+      <h3>Continuar sem login</h3>
+      <p>Sem uma conta, <b>nada será salvo na nuvem</b>.</p>
+      <p>Sua escalação, nomes e jogadas ficam guardados só neste navegador, neste aparelho. Se você limpar os dados do navegador, usar aba anônima ou trocar de aparelho, eles se perdem.</p>
+      <p>Você pode entrar numa conta depois, pelo botão no topo do painel.</p>
+      <div class="row"><button type="button" class="btn gl" id="wl-back">Voltar</button><button type="button" class="btn go" id="wl-ok">Entendi, continuar</button></div>
+    </div>
+  </div>
+</div>
 <div class="authm" id="authm" hidden role="dialog" aria-modal="true" aria-labelledby="au-t">
   <form class="card glass" id="auform" novalidate>
     <h3 id="au-t">Sua conta Pitchside</h3>
@@ -289,7 +340,7 @@ input.num{text-align:center;font-weight:600}
     <label>E-mail<input type="email" id="au-em" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
     <label>Senha<input type="password" id="au-pw" autocomplete="current-password" minlength="6" required></label>
     <div class="err" id="au-err" role="alert"></div>
-    <div class="row"><button type="button" class="btn" id="au-x">Agora não</button><button type="submit" class="btn go" id="au-go">Entrar</button></div>
+    <div class="row"><button type="button" class="btn" id="au-x">Voltar</button><button type="submit" class="btn go" id="au-go">Entrar</button></div>
   </form>
 </div>
 <script>
@@ -473,7 +524,7 @@ async function syncAcct(first,isNew){
 function localOut(){acct=null;cloud=null;try{localStorage.removeItem(KA);localStorage.removeItem(KD);localStorage.removeItem(K);localStorage.removeItem(KS)}catch(e){}
   S=S0();S.lk2=1;saved=[];H=[];play=null;setCloud('local');all();acctUI()}
 async function logout(){if(!acct)return;clearTimeout(pushT);if(localStorage.getItem(KD)=='1')await pushState().catch(()=>{});
-  const a=acct;api('POST','/logout').catch(()=>{});localOut();toast(`Você saiu da conta ${a.email}. Seus dados continuam salvos na nuvem.`)}
+  const a=acct;api('POST','/logout').catch(()=>{});localOut();showWelcome();toast(`Você saiu da conta ${a.email||a.name}. Seus dados continuam salvos na nuvem.`)}
 function acctUI(){const el=$('acct');if(!el)return;if(inClaude){el.hidden=true;return}el.hidden=false;
   el.innerHTML=acct?`<span class="who"><i class="${online?'':'off'}"></i><span>${online?'Conta':'Sem internet · salvando aqui'}</span> <b>${esc(acct.name||acct.email)}</b></span><button class="btn" id="acct-out">Sair</button>`
     :`<button class="btn go" id="acct-in">Entrar ou criar conta</button><span class="who">para salvar na nuvem</span>`;}
@@ -481,22 +532,58 @@ let auMode='login';
 function openAuth(m){auMode=m||'login';$('authm').hidden=false;auUI();setTimeout(()=>$(auMode=='signup'?'au-nm':'au-em').focus(),50)}
 function auUI(){document.querySelectorAll('[data-au]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.au==auMode));$('au-nmw').hidden=auMode!='signup';
   $('au-go').textContent=auMode=='signup'?'Criar conta':'Entrar';$('au-pw').autocomplete=auMode=='signup'?'new-password':'current-password';$('au-err').textContent=''}
+async function loggedIn(d,isNew){
+  acct={token:d.token,email:d.user.email||'',name:d.user.name||''};localStorage.setItem(KA,JSON.stringify(acct));$('authm').hidden=true;$('welc').hidden=true;
+  acctUI();await syncAcct(true,isNew);toast(isNew?'Conta criada. Sua escalação e suas jogadas agora ficam salvas na nuvem.':`Bem-vindo de volta${acct.name?', '+acct.name:''}. Seus dados foram carregados.`)}
+// Tela de entrada: Apple, Google, Facebook, e-mail ou sem login.
+const PVN={apple:'Apple',google:'Google',meta:'Facebook'},KC='pitchside-cfg';
+const SDK={apple:'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/pt_BR/appleid.auth.js',google:'https://accounts.google.com/gsi/client',meta:'https://connect.facebook.net/pt_BR/sdk.js'};
+let pcfg=null,pready={},gTok=null,jsP={};try{pcfg=JSON.parse(localStorage.getItem(KC)||'null')}catch(e){}
+const loadJs=u=>jsP[u]||(jsP[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.async=true;s.onload=ok;s.onerror=()=>{delete jsP[u];no()};document.head.appendChild(s)}));
+const wlErr=t=>{$('wl-err').textContent=t||''};
+function prepProv(){
+  for(const p in PVN){const id=pcfg&&pcfg[p];if(!id||pready[p])continue;
+    loadJs(SDK[p]).then(()=>{
+      if(p=='apple')AppleID.auth.init({clientId:id,scope:'name email',redirectURI:location.origin+location.pathname,usePopup:true});
+      else if(p=='google')gTok=google.accounts.oauth2.initTokenClient({client_id:id,scope:'openid email profile',
+        callback:r=>{if(r&&r.access_token)provTok('google',r.access_token);else wlErr('O login com Google foi cancelado.')},error_callback:e=>{if(e&&e.type!='popup_closed')wlErr('Não deu para abrir o login com Google.')}});
+      else FB.init({appId:id,version:'v21.0',cookie:false,xfbml:false});
+      pready[p]=true}).catch(()=>{})}}
+async function loadCfg(){try{const r=await fetch(API+'/config');if(r.ok){pcfg=await r.json();localStorage.setItem(KC,JSON.stringify(pcfg))}}catch(e){}prepProv()}
+function showWelcome(){if(inClaude)return;wlErr('');$('wl-main').hidden=false;$('wl-warn').hidden=true;$('welc').hidden=false;
+  const lg=$('wl-logo');if(!lg.src)lg.src=document.querySelector('h1 img').src;loadCfg()}
+function provClick(p){wlErr('');
+  if(p=='email'){$('welc').hidden=true;openAuth('login');return}
+  if(!(pcfg&&pcfg[p])){wlErr(`O login com ${PVN[p]} está sendo configurado e chega em breve. Por enquanto, use e-mail.`);return}
+  if(!pready[p]){wlErr(`Carregando o login com ${PVN[p]}… Toque de novo em instantes.`);prepProv();return}
+  // O pedido abre uma janela do provedor: precisa sair direto do toque, sem esperar nada antes.
+  if(p=='google')gTok.requestAccessToken();
+  else if(p=='apple')AppleID.auth.signIn().then(r=>{const n=r.user&&r.user.name;provTok('apple',r.authorization.id_token,n?[n.firstName,n.lastName].filter(Boolean).join(' '):'')},
+    e=>{if(!e||!/popup_closed|user_cancelled/.test(e.error||''))wlErr('Não deu para entrar com Apple. Tente de novo.')});
+  else FB.login(r=>{if(r&&r.authResponse)provTok('meta',r.authResponse.accessToken);else wlErr('O login com Facebook foi cancelado.')},{scope:'public_profile,email'})}
+async function provTok(p,token,name){const bs=document.querySelectorAll('.pv');bs.forEach(b=>b.disabled=true);wlErr('');
+  try{const d=await api('POST','/oauth/'+p,{token,name});await loggedIn(d,!!d.created)}
+  catch(x){wlErr(x.status?x.message:'Sem conexão com o servidor. Verifique a internet e tente de novo.')}finally{bs.forEach(b=>b.disabled=false)}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pv],#wl-guest,#wl-back,#wl-ok');if(!t)return;
+  if(t.dataset.pv)provClick(t.dataset.pv);
+  else if(t.id=='wl-guest'){$('wl-main').hidden=true;$('wl-warn').hidden=false;$('wl-ok').focus()}
+  else if(t.id=='wl-back'){$('wl-warn').hidden=true;$('wl-main').hidden=false}
+  else{$('welc').hidden=true;setCloud('local');toast('Você está sem login. As alterações ficam salvas só neste aparelho.')}});
 async function doAuth(e){e.preventDefault();const em=$('au-em').value.trim(),pw=$('au-pw').value,nm=$('au-nm').value.trim(),er=$('au-err'),go=$('au-go');
   if(!em||!pw){er.textContent='Preencha e-mail e senha.';return}if(auMode=='signup'&&pw.length<6){er.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
   go.disabled=true;er.textContent='';
   try{const d=await api('POST',auMode=='signup'?'/signup':'/login',{email:em,password:pw,name:nm});
-    acct={token:d.token,email:d.user.email,name:d.user.name||''};localStorage.setItem(KA,JSON.stringify(acct));$('authm').hidden=true;$('au-pw').value='';
-    acctUI();await syncAcct(true,auMode=='signup');toast(auMode=='signup'?'Conta criada. Sua escalação e suas jogadas agora ficam salvas na nuvem.':`Bem-vindo de volta${acct.name?', '+acct.name:''}. Seus dados foram carregados.`)}
+    $('au-pw').value='';await loggedIn(d,auMode=='signup')}
   catch(x){er.textContent=x.status?x.message:'Sem conexão com o servidor. Verifique a internet e tente de novo.'}finally{go.disabled=false}}
 document.addEventListener('click',e=>{const t=e.target.closest('#acct-in,#acct-out,[data-au],#au-x');if(!t)return;
-  if(t.id=='acct-in')openAuth('login');else if(t.id=='acct-out')logout();else if(t.id=='au-x')$('authm').hidden=true;else{auMode=t.dataset.au;auUI()}});
+  if(t.id=='acct-in')showWelcome();else if(t.id=='acct-out')logout();else if(t.id=='au-x'){$('authm').hidden=true;if(!acct)showWelcome()}else{auMode=t.dataset.au;auUI()}});
 $('auform').addEventListener('submit',doAuth);
-$('authm').addEventListener('click',e=>{if(e.target.id=='authm')$('authm').hidden=true});
+$('authm').addEventListener('click',e=>{if(e.target.id=='authm'){$('authm').hidden=true;if(!acct)showWelcome()}});
 window.addEventListener('online',()=>{if(acct)syncAcct(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&acct&&localStorage.getItem(KD)=='1')pushState()});
 
 async function initCloud(){
-  if(!inClaude){acctUI();if(acct){syncAcct(false);return}setCloud('local');return}
+  if(!inClaude){acctUI();if(acct){syncAcct(false);return}setCloud('local');showWelcome();return}
   try{
     const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
     if(!db||!user){setCloud('local');return}

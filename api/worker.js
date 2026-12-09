@@ -40,9 +40,9 @@ async function body(req, max = 1_000_000) {
 const kget = (env, k) => env.KV.get(k, 'json');
 const kput = (env, k, v, ttl) => env.KV.put(k, JSON.stringify(v), ttl ? { expirationTtl: ttl } : undefined);
 
-async function newSession(env, userId) {
+async function newSession(env, userId, sv = 0) {
   const token = hex(rnd(32));
-  await kput(env, 'sess:' + token, { uid: userId, exp: Date.now() + SESSION_DAYS * DAY }, SESSION_DAYS * 86400);
+  await kput(env, 'sess:' + token, { uid: userId, sv, exp: Date.now() + SESSION_DAYS * DAY }, SESSION_DAYS * 86400);
   return token;
 }
 async function auth(req, env) {
@@ -51,7 +51,7 @@ async function auth(req, env) {
   const s = await kget(env, 'sess:' + m[1]);
   if (!s || s.exp < Date.now()) return null;
   const u = await kget(env, 'uid:' + s.uid);
-  if (!u) return null;
+  if (!u || (s.sv || 0) !== (u.sv || 0)) return null;
   return { id: s.uid, email: u.email, name: u.name, token: m[1] };
 }
 const userByEmail = async (env, email) => { const r = await kget(env, 'email:' + email); return r ? { ...(await kget(env, 'uid:' + r.uid)), id: r.uid } : null; };
@@ -59,6 +59,70 @@ const userByEmail = async (env, email) => { const r = await kget(env, 'email:' +
 // Limite simples contra tentativas repetidas de senha: 8 erros bloqueiam por 15 minutos.
 async function blocked(env, key) { const r = await kget(env, 'try:' + key); return r && r.n >= 8; }
 async function fail(env, key) { const r = await kget(env, 'try:' + key); await kput(env, 'try:' + key, { n: (r ? r.n : 0) + 1 }, 900); }
+
+
+// ---- Login com Apple, Google e Meta ----
+const PROV = { apple: 'Apple', google: 'Google', meta: 'Facebook' };
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const jget = async (u, init) => { const r = await fetch(u, init); if (!r.ok) throw Object.assign(new Error('prov'), { status: 401 }); return r.json(); };
+const bad = () => Object.assign(new Error('token'), { status: 401 });
+
+async function verifyApple(env, idToken) {
+  const [h64, p64, s64] = String(idToken).split('.');
+  if (!s64) throw bad();
+  const head = JSON.parse(new TextDecoder().decode(b64u(h64))), pl = JSON.parse(new TextDecoder().decode(b64u(p64)));
+  const { keys } = await jget('https://appleid.apple.com/auth/keys');
+  const jwk = keys.find(k => k.kid === head.kid);
+  if (!jwk || head.alg !== 'RS256') throw bad();
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(s64), enc.encode(h64 + '.' + p64));
+  if (!ok || pl.iss !== 'https://appleid.apple.com' || pl.aud !== env.APPLE_CLIENT_ID || pl.exp * 1000 < Date.now()) throw bad();
+  return { sub: pl.sub, email: pl.email || null, verified: pl.email_verified === true || pl.email_verified === 'true' };
+}
+async function verifyGoogle(env, accessToken) {
+  const t = await jget('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(accessToken));
+  if (t.aud !== env.GOOGLE_CLIENT_ID && t.azp !== env.GOOGLE_CLIENT_ID) throw bad();
+  const u = await jget('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } });
+  if (!u.sub) throw bad();
+  return { sub: u.sub, email: u.email || null, verified: u.email_verified === true, name: u.name || null };
+}
+async function verifyMeta(env, accessToken) {
+  const q = 'access_token=' + encodeURIComponent(accessToken);
+  const app = await jget('https://graph.facebook.com/v21.0/app?' + q);
+  if (String(app.id) !== String(env.META_APP_ID)) throw bad();
+  const u = await jget('https://graph.facebook.com/v21.0/me?fields=id,name,email&' + q);
+  if (!u.id) throw bad();
+  return { sub: u.id, email: u.email || null, verified: !!u.email, name: u.name || null };
+}
+
+async function oauthLogin(env, prov, b) {
+  const cfg = { apple: env.APPLE_CLIENT_ID, google: env.GOOGLE_CLIENT_ID, meta: env.META_APP_ID }[prov];
+  if (!cfg) throw Object.assign(new Error('off'), { status: 400, msg: `Login com ${PROV[prov]} ainda não está disponível.` });
+  const v = await (prov === 'apple' ? verifyApple : prov === 'google' ? verifyGoogle : verifyMeta)(env, String(b.token || ''));
+  const email = v.email ? String(v.email).toLowerCase() : null;
+  const name = (v.name || String(b.name || '').trim()).slice(0, 60) || null;
+  const link = await kget(env, `oauth:${prov}:${v.sub}`);
+  let uid = link && link.uid, u = uid && await kget(env, 'uid:' + uid), created = false;
+  if (!u && email && v.verified) {
+    const r = await kget(env, 'email:' + email);
+    if (r) {
+      uid = r.uid; u = await kget(env, 'uid:' + uid);
+      // O e-mail do cadastro com senha nunca foi confirmado. Quem prova ser dono dele pelo provedor
+      // assume a conta: a senha antiga deixa de valer e as sessões abertas caem.
+      if (u && u.hash) { delete u.hash; delete u.salt; u.sv = (u.sv || 0) + 1; }
+    }
+  }
+  if (!u) {
+    uid = hex(rnd(12)); u = { email, name, created: Date.now(), providers: [] }; created = true;
+    if (email) await kput(env, 'email:' + email, { uid });
+  }
+  if (!(u.providers || []).includes(prov)) u.providers = [...(u.providers || []), prov];
+  if (!u.name && name) u.name = name;
+  await kput(env, 'uid:' + uid, u);
+  await kput(env, `oauth:${prov}:${v.sub}`, { uid });
+  return { token: await newSession(env, uid, u.sv || 0), user: { email: u.email, name: u.name, provider: prov }, created };
+}
+const provList = u => (u.providers || []).map(p => PROV[p]).join(' ou ');
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
@@ -70,12 +134,21 @@ export default {
     try {
       if (p === '/' && req.method === 'GET') return json(h, { ok: true, app: 'pitchside' });
 
+      if (p === '/config' && req.method === 'GET') return json(h, { apple: env.APPLE_CLIENT_ID || null, google: env.GOOGLE_CLIENT_ID || null, meta: env.META_APP_ID || null });
+
+      const om = p.match(/^\/oauth\/(apple|google|meta)$/);
+      if (om && req.method === 'POST') {
+        try { return json(h, await oauthLogin(env, om[1], await body(req, 20_000))); }
+        catch (e) { return err(h, e.status || 500, e.msg || (e.status === 401 ? `Não deu para confirmar o login com ${PROV[om[1]]}. Tente de novo.` : 'Erro no servidor. Tente de novo.')); }
+      }
+
       if (p === '/signup' && req.method === 'POST') {
         const b = await body(req, 10_000);
         const email = String(b.email || '').trim().toLowerCase(), pass = String(b.password || ''), name = String(b.name || '').trim().slice(0, 60);
         if (!EMAIL.test(email)) return err(h, 400, 'E-mail inválido.');
         if (pass.length < 6 || pass.length > 200) return err(h, 400, 'A senha precisa ter pelo menos 6 caracteres.');
-        if (await kget(env, 'email:' + email)) return err(h, 409, 'Já existe uma conta com esse e-mail. Use Entrar.');
+        const ex = await userByEmail(env, email);
+        if (ex) return err(h, 409, ex.hash ? 'Já existe uma conta com esse e-mail. Use Entrar.' : `Esse e-mail já entra com ${provList(ex)}. Use o botão correspondente.`);
         const id = hex(rnd(12)), salt = b64(rnd(16)), hash = await hashPass(pass, salt);
         await kput(env, 'uid:' + id, { email, name: name || null, hash, salt, created: Date.now() });
         await kput(env, 'email:' + email, { uid: id });
@@ -88,9 +161,10 @@ export default {
         const key = 'login:' + email;
         if (await blocked(env, key)) return err(h, 429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
         const u = await userByEmail(env, email);
+        if (u && !u.hash) return err(h, 401, `Essa conta entra com ${provList(u)}. Use o botão correspondente.`);
         if (!u || !same(await hashPass(pass, u.salt), u.hash)) { await fail(env, key); return err(h, 401, 'E-mail ou senha incorretos.'); }
         await env.KV.delete('try:' + key);
-        return json(h, { token: await newSession(env, u.id), user: { email: u.email, name: u.name } });
+        return json(h, { token: await newSession(env, u.id, u.sv || 0), user: { email: u.email, name: u.name } });
       }
 
       const me = await auth(req, env);
@@ -102,6 +176,7 @@ export default {
       if (p === '/password' && req.method === 'POST') {
         const b = await body(req, 10_000);
         const u = await kget(env, 'uid:' + me.id);
+        if (!u.hash) return err(h, 400, 'Essa conta não usa senha.');
         if (!same(await hashPass(String(b.current || ''), u.salt), u.hash)) return err(h, 401, 'Senha atual incorreta.');
         const np = String(b.password || '');
         if (np.length < 6 || np.length > 200) return err(h, 400, 'A nova senha precisa ter pelo menos 6 caracteres.');
