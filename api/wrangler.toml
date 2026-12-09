@@ -5,6 +5,7 @@ workers_dev = true
 
 [vars]
 ALLOWED_ORIGINS = "https://lucianoamoretti.github.io"
+GOOGLE_CLIENT_ID = "578293203919-cftdeinkc915u93sob0o52qmt3k73nvn.apps.googleusercontent.com"
 
 [[kv_namespaces]]
 binding = "KV"
