@@ -171,6 +171,21 @@ export default {
       if (!me) return err(h, 401, 'Sessão expirada. Entre de novo.');
 
       if (p === '/me' && req.method === 'GET') return json(h, { user: { email: me.email, name: me.name } });
+      if (p === '/account' && req.method === 'DELETE') {
+        // Apaga a conta e tudo o que foi salvo nela: dados, jogadas, logins com Google/Facebook e a sessão.
+        const u = await kget(env, 'uid:' + me.id), del = ['uid:' + me.id, 'state:' + me.id, 'sess:' + me.token];
+        if (u && u.email) { const r = await kget(env, 'email:' + u.email); if (r && r.uid === me.id) del.push('email:' + u.email); }
+        for (const pre of ['play:' + me.id + ':', 'oauth:']) {
+          let cur; do {
+            const r = await env.KV.list({ prefix: pre, cursor: cur });
+            if (pre === 'oauth:') { for (const k of r.keys) { const v = await kget(env, k.name); if (v && v.uid === me.id) del.push(k.name); } }
+            else del.push(...r.keys.map(k => k.name));
+            cur = r.list_complete ? null : r.cursor;
+          } while (cur);
+        }
+        await Promise.all(del.map(k => env.KV.delete(k)));
+        return json(h, { ok: true });
+      }
       if (p === '/logout' && req.method === 'POST') { await env.KV.delete('sess:' + me.token); return json(h, { ok: true }); }
 
       if (p === '/password' && req.method === 'POST') {

@@ -618,3 +618,13 @@ P = [
  "Questo account accede con $1. Usa il pulsante corrispondente."),
 (r"^(Apple|Google|Facebook) ou (Apple|Google|Facebook)$", "$1 or $2", "$1 o $2", "$1 o $2"),
 ]
+
+T += [
+("Apagar minha conta", "Delete my account", "Borrar mi cuenta", "Elimina il mio account"),
+("Apagar sua conta e tudo o que está salvo nela (escalação, nomes e jogadas)? Isso não pode ser desfeito.",
+ "Delete your account and everything saved in it (line-up, names and plays)? This can't be undone.",
+ "¿Borrar tu cuenta y todo lo que tiene guardado (alineación, nombres y jugadas)? No se puede deshacer.",
+ "Eliminare il tuo account e tutto ciò che contiene (formazione, nomi e schemi)? L'operazione non può essere annullata."),
+("Sua conta e seus dados foram apagados.", "Your account and your data have been deleted.", "Tu cuenta y tus datos se han borrado.", "Il tuo account e i tuoi dati sono stati eliminati."),
+("Política de privacidade", "Privacy policy", "Política de privacidad", "Informativa sulla privacy"),
+]
