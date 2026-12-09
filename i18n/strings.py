@@ -628,3 +628,13 @@ T += [
 ("Sua conta e seus dados foram apagados.", "Your account and your data have been deleted.", "Tu cuenta y tus datos se han borrado.", "Il tuo account e i tuoi dati sono stati eliminati."),
 ("Política de privacidade", "Privacy policy", "Política de privacidad", "Informativa sulla privacy"),
 ]
+
+T += [
+("Compartilhar jogada", "Share play", "Compartir jugada", "Condividi schema"),
+("Link da jogada copiado. Quem abrir só pode assistir à jogada.", "Play link copied. Anyone who opens it can only watch the play.", "Enlace de la jugada copiado. Quien lo abra solo podrá ver la jugada.", "Link dello schema copiato. Chi lo apre può solo guardare lo schema."),
+("Copie o link da jogada:", "Copy the play link:", "Copia el enlace de la jugada:", "Copia il link dello schema:"),
+("Não deu para criar o link agora. Tente de novo.", "Couldn't create the link right now. Please try again.", "No se pudo crear el enlace ahora. Inténtalo de nuevo.", "Impossibile creare il link ora. Riprova."),
+("Carregando jogada…", "Loading play…", "Cargando jugada…", "Caricamento dello schema…"),
+("Jogada não encontrada. O link pode ter sido apagado.", "Play not found. The link may have been deleted.", "Jugada no encontrada. Es posible que el enlace se haya borrado.", "Schema non trovato. Il link potrebbe essere stato eliminato."),
+("Abrir o Pitchside", "Open Pitchside", "Abrir Pitchside", "Apri Pitchside"),
+]

@@ -167,19 +167,36 @@ export default {
         return json(h, { token: await newSession(env, u.id, u.sv || 0), user: { email: u.email, name: u.name } });
       }
 
+      // Link público de uma jogada compartilhada: só leitura, sem login.
+      const sh = p.match(/^\/share\/([A-Za-z0-9_-]{8,24})$/);
+      if (sh && req.method === 'GET') {
+        const v = await kget(env, 'share:' + sh[1]);
+        if (!v) return err(h, 404, 'Jogada não encontrada. O link pode ter sido apagado.');
+        return json(h, { name: v.name, state: v.state, created: v.created });
+      }
+
       const me = await auth(req, env);
       if (!me) return err(h, 401, 'Sessão expirada. Entre de novo.');
 
       if (p === '/me' && req.method === 'GET') return json(h, { user: { email: me.email, name: me.name } });
+      if (p === '/share' && req.method === 'POST') {
+        const b = await body(req, MAX_PLAY);
+        if (!b.state || typeof b.state !== 'object' || !b.state.mode || !Array.isArray(b.state.arrows) || !b.state.arrows.length) return err(h, 400, 'Dados inválidos.');
+        const id = b64(rnd(9)).replace(/\+/g, '-').replace(/\//g, '_'), now = Date.now();
+        await kput(env, 'share:' + id, { name: String(b.name || '').trim().slice(0, 120) || null, state: b.state, uid: me.id, created: now });
+        await kput(env, 'myshare:' + me.id + ':' + id, { created: now });
+        return json(h, { id }, 201);
+      }
+
       if (p === '/account' && req.method === 'DELETE') {
         // Apaga a conta e tudo o que foi salvo nela: dados, jogadas, logins com Google/Facebook e a sessão.
         const u = await kget(env, 'uid:' + me.id), del = ['uid:' + me.id, 'state:' + me.id, 'sess:' + me.token];
         if (u && u.email) { const r = await kget(env, 'email:' + u.email); if (r && r.uid === me.id) del.push('email:' + u.email); }
-        for (const pre of ['play:' + me.id + ':', 'oauth:']) {
+        for (const pre of ['play:' + me.id + ':', 'myshare:' + me.id + ':', 'oauth:']) {
           let cur; do {
             const r = await env.KV.list({ prefix: pre, cursor: cur });
             if (pre === 'oauth:') { for (const k of r.keys) { const v = await kget(env, k.name); if (v && v.uid === me.id) del.push(k.name); } }
-            else del.push(...r.keys.map(k => k.name));
+            else for (const k of r.keys) { del.push(k.name); if (pre.startsWith('myshare:')) del.push('share:' + k.name.slice(pre.length)); }
             cur = r.list_complete ? null : r.cursor;
           } while (cur);
         }
