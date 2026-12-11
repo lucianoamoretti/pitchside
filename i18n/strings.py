@@ -846,3 +846,15 @@ T += [
     ('Desativar o modo partida? O placar e o tempo desta partida serão apagados.', "Turn off match mode? This match's score and clock will be cleared.", '¿Desactivar el modo partido? Se borrarán el marcador y el tiempo de este partido.', 'Disattivare la modalità partita? Punteggio e tempo di questa partita verranno cancellati.'),
     ('Modo partida desativado.', 'Match mode turned off.', 'Modo partido desactivado.', 'Modalità partita disattivata.'),
 ]
+
+# Controle da animação
+T += [
+    ('Passo', 'Step', 'Paso', 'Passo'),
+    ('Rodar de novo', 'Play again', 'Reproducir de nuevo', 'Riproduci di nuovo'),
+    ('Velocidade', 'Speed', 'Velocidad', 'Velocità'),
+    ('Voltar ao início', 'Back to start', 'Volver al inicio', "Torna all'inizio"),
+    ('Próximo passo', 'Next step', 'Paso siguiente', 'Passo successivo'),
+    ('Linha do tempo da jogada', 'Play timeline', 'Línea de tiempo de la jugada', 'Linea temporale dello schema'),
+    ('Fechar controles', 'Close controls', 'Cerrar controles', 'Chiudi controlli'),
+    ('Controle da animação', 'Animation controls', 'Control de la animación', "Controlli dell'animazione"),
+]
