@@ -882,3 +882,13 @@ T += [
 T += [
     ('Arraste os jogadores. Toque duas vezes em um jogador para mostrar para onde ele vai. Toque numa seta para apagar ou arraste para curvar.', 'Drag the players. Double-tap a player to show where they go. Tap an arrow to delete it, or drag it to curve it.', 'Arrastra a los jugadores. Toca dos veces un jugador para indicar a dónde va. Toca una flecha para borrarla o arrástrala para curvarla.', 'Trascina i giocatori. Tocca due volte un giocatore per indicare dove va. Tocca una freccia per eliminarla o trascinala per curvarla.'),
 ]
+
+# Menu Compartilhar
+T += [
+    ('Vídeo', 'Video', 'Vídeo', 'Video'),
+    ('Imagem', 'Image', 'Imagen', 'Immagine'),
+    ('Link', 'Link', 'Enlace', 'Link'),
+    ('só para assistir', 'view only', 'solo para ver', 'solo da guardare'),
+    ('precisa de conta', 'needs an account', 'requiere cuenta', 'serve un account'),
+    ('Para compartilhar um link, entre na sua conta.', 'Sign in to share a link.', 'Inicia sesión para compartir un enlace.', 'Accedi per condividere un link.'),
+]
