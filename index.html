@@ -696,7 +696,9 @@ function xMenu(){const v=!!stepCount(stepList()),p=$('xpop');$('tpop').hidden=tr
 function xReady(blob,name,label){xfile=new File([blob],name,{type:blob.type});const p=$('xpop'),sh=!!(navigator.canShare&&navigator.canShare({files:[xfile]}));
   p.innerHTML=`<div class="th"><b>${esc(T(label))}</b><button class="btn" data-x="close">${esc(T('Fechar'))}</button></div>
   ${sh?`<button class="btn go xb" data-x="share">${esc(T('Compartilhar'))}</button>`:''}<button class="btn ${sh?'gl':'go'} xb" data-x="dl">${esc(T('Baixar'))}<small>${esc(name)}</small></button>`;p.hidden=false}
-function xDl(){if(!xfile)return;const a=document.createElement('a');a.href=URL.createObjectURL(xfile);a.download=xfile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function xDl(){if(!xfile)return;
+  if(inClaude){try{const dl=await window.claude.use('downloads');if(!dl){toast(T('Não deu para exportar agora. Tente de novo.'));return}await dl.save({filename:xfile.name,data:xfile})}catch(e){if(e&&e.code!='declined')toast(T('Não deu para exportar agora. Tente de novo.'))}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(xfile);a.download=xfile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function xImage(pdf){const was=play;play=null;draw();
   try{const css=await embFont(),cv=xCanvas();paint(cv,await svgImg(css),shareName());
     if(!pdf){const b=await new Promise(r=>cv.toBlob(r,'image/png'));xReady(b,xName('png'),'Imagem pronta')}
