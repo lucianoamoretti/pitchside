@@ -651,3 +651,8 @@ T += [
 ]
 
 T += [("Time", "Team", "Equipo", "Squadra")]
+
+T += [
+ ("Sem internet. O app continua funcionando e salva neste aparelho.","No internet. The app keeps working and saves on this device.","Sin internet. La app sigue funcionando y guarda en este dispositivo.","Nessuna connessione. L'app continua a funzionare e salva su questo dispositivo."),
+ ("Sincroniza sozinho quando a conexão voltar.","It syncs automatically when you're back online.","Se sincroniza sola cuando vuelva la conexión.","Si sincronizza da sola quando torna la connessione."),
+]
