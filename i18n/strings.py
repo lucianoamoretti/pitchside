@@ -961,3 +961,15 @@ T += [
 P += [
     (r"^(\d+) jogos$", "$1 games", "$1 partidos", "$1 partite"),
 ]
+
+# Tela Campeonato
+T += [
+    ('Campeonato', 'Competition', 'Campeonato', 'Campionato'),
+    ('Tela', 'Screen', 'Pantalla', 'Schermata'),
+    ('Próximo jogo', 'Next game', 'Próximo partido', 'Prossima partita'),
+    ('Começar jogo', 'Start game', 'Empezar partido', 'Inizia partita'),
+    ('Nenhum jogo marcado. Adicione o próximo jogo no campeonato.', 'No game scheduled. Add the next game to the competition.', 'Ningún partido programado. Añade el próximo partido al campeonato.', 'Nessuna partita in programma. Aggiungi la prossima partita al campionato.'),
+    ('Crie um campeonato para registrar os jogos do time.', 'Create a competition to log your team\'s games.', 'Crea un campeonato para registrar los partidos del equipo.', 'Crea un campionato per registrare le partite della squadra.'),
+    ('Jogo registrado no campeonato.', 'Game saved to the competition.', 'Partido guardado en el campeonato.', 'Partita salvata nel campionato.'),
+    ('Lances e minutos', 'Events and minutes', 'Jugadas y minutos', 'Eventi e minuti'),
+]
