@@ -672,3 +672,10 @@ T += [
  ("Desenhe ou escolha uma jogada para gravar o vídeo.","Draw or pick a play to record the video.","Dibuja o elige una jugada para grabar el video.","Disegna o scegli una giocata per registrare il video."),
  ("Este navegador não grava vídeo. Tente no Chrome ou Safari atualizado.","This browser can't record video. Try an up-to-date Chrome or Safari.","Este navegador no graba video. Prueba con Chrome o Safari actualizado.","Questo browser non registra video. Prova con Chrome o Safari aggiornati."),
 ]
+
+T += [
+ ("Cor","Colour","Color","Colore"),
+ ("Tática","Formation","Táctica","Modulo"),
+ ("Cor do meu time","My team's colour","Color de mi equipo","Colore della mia squadra"),
+ ("Cor do adversário","Opponent's colour","Color del rival","Colore dell'avversario"),
+]
