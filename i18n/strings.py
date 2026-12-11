@@ -973,3 +973,11 @@ T += [
     ('Jogo registrado no campeonato.', 'Game saved to the competition.', 'Partido guardado en el campeonato.', 'Partita salvata nel campionato.'),
     ('Lances e minutos', 'Events and minutes', 'Jugadas y minutos', 'Eventi e minuti'),
 ]
+
+# Barra do campeonato ativo
+T += [
+    ('Adicionar partida', 'Add match', 'Añadir partido', 'Aggiungi partita'),
+    ('Partida adicionada.', 'Match added.', 'Partido añadido.', 'Partita aggiunta.'),
+    ('Novo campeonato', 'New competition', 'Nuevo campeonato', 'Nuovo campionato'),
+    ('próximo', 'next', 'próximo', 'prossima'),
+]
