@@ -680,4 +680,16 @@ T += [
  ("Cor do adversário","Opponent's colour","Color del rival","Colore dell'avversario"),
 ]
 
-T += [("Times brasileiros","Brazilian clubs","Clubes brasileños","Club brasiliani")]
+
+T += [
+ ("Verde","Green","Verde","Verde"),
+ ("Listrado preto e branco","Black and white stripes","Rayas negras y blancas","Strisce bianche e nere"),
+ ("Listrado verde e branco","Green and white stripes","Rayas verdes y blancas","Strisce verdi e bianche"),
+ ("Listrado grená, verde e branco","Maroon, green and white stripes","Rayas granate, verdes y blancas","Strisce granata, verdi e bianche"),
+ ("Listras horizontais vermelhas e pretas","Red and black hoops","Franjas horizontales rojas y negras","Strisce orizzontali rosse e nere"),
+ ("Listras horizontais vermelhas, azuis e brancas","Red, blue and white hoops","Franjas horizontales rojas, azules y blancas","Strisce orizzontali rosse, blu e bianche"),
+ ("Branco com faixa vermelha e preta","White with a red and black band","Blanco con franja roja y negra","Bianco con fascia rossa e nera"),
+ ("Branco com faixa azul e vermelha","White with a blue and red band","Blanco con franja azul y roja","Bianco con fascia blu e rossa"),
+ ("Branco com faixas verdes","White with green bands","Blanco con franjas verdes","Bianco con fasce verdi"),
+ ("Preto com faixa diagonal branca","Black with a white diagonal sash","Negro con banda diagonal blanca","Nero con fascia diagonale bianca"),
+]
