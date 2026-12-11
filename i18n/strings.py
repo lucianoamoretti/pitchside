@@ -837,3 +837,12 @@ T += [
     ('Modo partida ligado. O placar fica no topo da tela.', 'Match mode on. The scoreboard is at the top of the screen.', 'Modo partido activado. El marcador está en la parte superior de la pantalla.', 'Modalità partita attiva. Il punteggio è in alto sullo schermo.'),
     ('Desligar o modo partida? O placar e o tempo desta partida serão apagados.', "Turn off match mode? This match's score and clock will be cleared.", '¿Desactivar el modo partido? Se borrarán el marcador y el tiempo de este partido.', 'Disattivare la modalità partita? Punteggio e tempo di questa partita verranno cancellati.'),
 ]
+
+# Botões do modo partida
+T += [
+    ('Ativar modo partida', 'Turn on match mode', 'Activar modo partido', 'Attiva modalità partita'),
+    ('Desativar modo partida', 'Turn off match mode', 'Desactivar modo partido', 'Disattiva modalità partita'),
+    ('Desativar', 'Turn off', 'Desactivar', 'Disattiva'),
+    ('Desativar o modo partida? O placar e o tempo desta partida serão apagados.', "Turn off match mode? This match's score and clock will be cleared.", '¿Desactivar el modo partido? Se borrarán el marcador y el tiempo de este partido.', 'Disattivare la modalità partita? Punteggio e tempo di questa partita verranno cancellati.'),
+    ('Modo partida desativado.', 'Match mode turned off.', 'Modo partido desactivado.', 'Modalità partita disattivata.'),
+]
