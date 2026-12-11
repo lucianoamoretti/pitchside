@@ -90,7 +90,7 @@ svg text{font-family:"Barlow Condensed",Barlow,sans-serif;pointer-events:none}
 .tch{display:flex;flex-wrap:wrap;gap:6px}
 .tpop .desc{margin:0}
 .pctl{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;justify-content:center;width:min(820px,100%);padding:6px 8px;border-radius:26px}.pctl[hidden]{display:none}
-.pcb{display:flex;gap:4px}.pc{min-height:44px}.pc.ic{width:44px;padding:0;justify-content:center}.pc svg{width:18px;height:18px}.pc:disabled{opacity:.35;cursor:default}.pcm{width:52px!important}
+.pcb{display:flex;gap:4px}.anc{min-height:44px;flex:none}.anc.ic{width:44px;padding:0;justify-content:center}.anc svg{width:18px;height:18px}.anc:disabled{opacity:.35;cursor:default}.pcm{width:52px!important}
 .pcs{position:relative;flex:1 1 140px;min-width:120px;height:44px;display:flex;align-items:center}
 .pcs input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;position:relative;z-index:1;cursor:pointer}
 .pcs input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#5ee08a var(--p,0%),rgba(255,255,255,.22) var(--p,0%))}
@@ -100,9 +100,10 @@ svg text{font-family:"Barlow Condensed",Barlow,sans-serif;pointer-events:none}
 .pct{position:absolute;left:11px;right:11px;top:50%;height:0;pointer-events:none}.pct i{position:absolute;top:-7px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:rgba(255,255,255,.55)}
 .pcn{font:600 15px Barlow,sans-serif;color:var(--mute);white-space:nowrap;min-width:78px;text-align:center}.pcsp{min-width:62px;justify-content:center;font-variant-numeric:tabular-nums}
 #rewind{display:none!important}.playing .foot{display:none}
-@media(orientation:portrait){html.phone .pctl{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"b . sp x" "s s s n";gap:2px 4px;padding:4px 6px;align-items:center}
-  html.phone .pctl[hidden]{display:none}html.phone .pcb{grid-area:b;gap:2px}html.phone .pc{min-height:40px}html.phone .pc.ic{width:40px}html.phone .pcm{width:46px!important}
-  html.phone .pcsp{grid-area:sp;min-width:52px}html.phone #pc-x{grid-area:x}html.phone .pcs{grid-area:s;min-width:0;height:36px}html.phone .pcs input{height:36px}html.phone .pcn{grid-area:n;min-width:0;font-size:14px;padding:0 6px}}
+@media(orientation:landscape){html.phone .pctl{flex-wrap:nowrap;gap:4px;padding:3px 6px}html.phone .pcb{gap:2px}html.phone .anc{min-height:38px}html.phone .anc.ic{width:38px}html.phone .pcm{width:44px!important}html.phone .pcs{min-width:60px;flex:1 1 auto;height:38px}html.phone .pcs input{height:38px}html.phone .pcn{min-width:0;font-size:13px}html.phone .pcsp{min-width:48px;padding:0 8px}}
+@media(orientation:portrait){html.phone .pctl{display:grid;grid-template-columns:max-content 1fr max-content max-content;grid-template-areas:"b . sp x" "s s n n";gap:2px 3px;padding:4px 5px;align-items:center}
+  html.phone .pctl[hidden]{display:none}html.phone .pcb{grid-area:b;gap:2px}html.phone .anc{min-height:40px}html.phone .anc.ic{width:40px}html.phone .pcm{width:46px!important}
+  html.phone .pcsp{grid-area:sp;min-width:48px;padding:0 10px}html.phone #pc-x{grid-area:x}html.phone .pcs{grid-area:s;min-width:0;height:36px}html.phone .pcs input{height:36px}html.phone .pcn{grid-area:n;min-width:0;font-size:14px;padding:0 4px;text-align:right}}
 .recbar{position:static;transform:none;width:auto;max-width:100%;padding:8px 8px 8px 18px;gap:8px 14px;border-radius:26px}
 .recording .foot{display:none}
 .recbar .grp{flex-wrap:wrap;flex:0 1 auto}
@@ -149,7 +150,7 @@ svg text{font-family:"Barlow Condensed",Barlow,sans-serif;pointer-events:none}
 .sb{display:none;align-self:center;align-items:center;gap:4px;padding:4px;border-radius:999px}
 .app.match:not(.viewer) .sb{display:flex}
 .sbm{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer;font:600 15px Barlow,sans-serif}
-.sbm b{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.02em}.sbm .dot{width:16px;height:16px}
+.sbm b{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.02em;white-space:nowrap}.sbm span{white-space:nowrap}.sbm .dot{width:16px;height:16px}
 .sbm span{font-variant-numeric:tabular-nums;color:var(--mute);min-width:5.5em;text-align:left}
 .sb.run .sbm span{color:var(--ink)}
 .sbr{width:44px;padding:0;justify-content:center;background:rgba(255,255,255,.12)}
@@ -348,6 +349,7 @@ html.phone .welc .lang-w{top:10px;right:10px}
 .present .fsbar{display:flex}
 .present .only-p{display:inline-flex}
 .present .grp.no-p{display:none}
+.present .grp.only-p{flex-wrap:wrap;flex:0 1 auto;min-width:0}
 .btn:disabled{opacity:.4;cursor:default}
 #tg-opdot,#tg-solodot{width:11px;height:11px;margin-right:2px}
 .present .ov.t{top:max(10px,env(safe-area-inset-top))}
@@ -463,7 +465,7 @@ html.phone .welc .lang-w{top:10px;right:10px}
       <div class="armbar glass xpop" id="xpop" hidden></div>
       <div class="armbar recbar glass" id="recbar" hidden><div class="rinfo"><b><span class="rdot on"></span><span id="rectxt"></span></b><small id="rechelp"></small></div><div class="grp"><button class="btn" id="recprev" aria-label="Passo anterior">◀</button><button class="btn gl" id="recnext">Próximo passo ▶</button><button class="btn" id="recdel">Apagar passo</button><input type="text" id="recname" aria-label="Nome da jogada"><button class="btn go" id="recsave">Salvar</button><button class="btn" id="recx">Cancelar</button></div></div>
       <div class="armbar glass" id="armbar" hidden><b id="armtxt"></b><div class="grp"><button class="btn" data-at="run">Corrida</button><button class="btn" data-at="pass">Passe</button><button class="btn" data-at="drib">Condução</button><button class="btn gl" id="armx">Cancelar</button></div></div>
-      <div class="pctl glass" id="pctl" hidden role="group" aria-label="Controle da animação"><div class="pcb"><button class="btn ic pc" id="pc-start" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="2.5" y="3" width="2.6" height="12" rx="1"/><path d="M15.5 3.6v10.8a.8.8 0 0 1-1.2.7L6.6 9.7a.8.8 0 0 1 0-1.4l7.7-5.4a.8.8 0 0 1 1.2.7z"/></svg></button><button class="btn ic pc" id="pc-prev" aria-label="Passo anterior" title="Passo anterior"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"/></svg></button><button class="btn go ic pc pcm" id="pc-play" aria-label="Pausar"></button><button class="btn ic pc" id="pc-next" aria-label="Próximo passo" title="Próximo passo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l5 5-5 5"/></svg></button></div><div class="pcs"><input type="range" id="pc-r" min="0" max="1000" step="1" value="0" aria-label="Linha do tempo da jogada"><div class="pct" id="pc-ticks"></div></div><span class="pcn" id="pc-n"></span><button class="btn pc pcsp" id="pc-sp" aria-label="Velocidade" title="Velocidade">1×</button><button class="btn ic pc" id="pc-x" aria-label="Fechar controles" title="Fechar controles"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l8 8M13 5l-8 8"/></svg></button></div>
+      <div class="pctl glass" id="pctl" hidden role="group" aria-label="Controle da animação"><div class="pcb"><button class="btn ic anc" id="pc-start" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="2.5" y="3" width="2.6" height="12" rx="1"/><path d="M15.5 3.6v10.8a.8.8 0 0 1-1.2.7L6.6 9.7a.8.8 0 0 1 0-1.4l7.7-5.4a.8.8 0 0 1 1.2.7z"/></svg></button><button class="btn ic anc" id="pc-prev" aria-label="Passo anterior" title="Passo anterior"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 6 9l5 5"/></svg></button><button class="btn go ic anc pcm" id="pc-play" aria-label="Pausar"></button><button class="btn ic anc" id="pc-next" aria-label="Próximo passo" title="Próximo passo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l5 5-5 5"/></svg></button></div><div class="pcs"><input type="range" id="pc-r" min="0" max="1000" step="1" value="0" aria-label="Linha do tempo da jogada"><div class="pct" id="pc-ticks"></div></div><span class="pcn" id="pc-n"></span><button class="btn anc pcsp" id="pc-sp" aria-label="Velocidade" title="Velocidade">1×</button><button class="btn ic anc" id="pc-x" aria-label="Fechar controles" title="Fechar controles"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l8 8M13 5l-8 8"/></svg></button></div>
       <div class="foot glass" id="foot"><span class="vs" id="vs"></span><span class="hint" id="hint">Arraste os jogadores. Toque duas vezes em um jogador para mostrar para onde ele vai. Toque numa seta para apagar ou arraste para curvar.</span></div>
     </div>
   </main>
@@ -713,7 +715,7 @@ function trTree(root){if(root.nodeType==3){if(!skip(root.parentElement))trText(r
 function relang(){document.querySelectorAll('body *').forEach(el=>{if(el.__a)for(const a in el.__a){if(el.getAttribute(a)===el.__a[a].o)el.setAttribute(a,el.__a[a].s);delete el.__a[a]}
     el.childNodes.forEach(n=>{if(n.nodeType==3&&n.__o!==undefined&&n.nodeValue===n.__o){n.nodeValue=n.__s;n.__o=undefined}})});
   document.documentElement.lang={pt:'pt-BR',en:'en',es:'es',it:'it'}[LANG];trTree(document.body);
-  document.querySelectorAll('select.langsel').forEach(x=>x.value=LANG)}
+  document.querySelectorAll('select.langsel').forEach(x=>x.value=LANG);$('pitch').setAttribute('aria-label',T('Campo com jogadores'))}
 function setLang(l){if(!LANGS[l]||l==LANG)return;LANG=l;try{localStorage.setItem(KL,l)}catch(e){}relang()}
 new MutationObserver(ms=>{for(const m of ms){const t=m.target;
   if(m.type=='characterData'){if(!skip(t.parentElement))trText(t)}
@@ -1586,7 +1588,7 @@ $('mpop').addEventListener('click',async e=>{const b=e.target.closest('[data-mx]
   else if(a=='copy'){const t=mSummary();try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);toast(T('Resumo copiado.'))}catch(err){if(!err||err.name!='AbortError')prompt(T('Copiar resumo'),t)}return}
   else if(a=='exit'){mOff();return}
   all()});
-document.addEventListener('pointerdown',e=>{const p=$('mpop');if(!p.hidden&&!e.target.closest('#mpop,#sb,[data-match]'))p.hidden=true},true);
+document.addEventListener('pointerdown',e=>{const p=$('mpop');if(!p.hidden&&!e.target.closest('#mpop,#sb,[data-mon]'))p.hidden=true},true);
 addEventListener('keydown',e=>{if(e.key=='Escape')$('mpop').hidden=true});addEventListener('resize',()=>{if(!$('mpop').hidden)mPlace()});
 function enterFs(){S.tool='move';bar();lockA=angle();rot=0;$('app').classList.add('present');placeBar();document.body.classList.add('lock');
   wantFs=true;reqFs();refit();
