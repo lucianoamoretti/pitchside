@@ -638,3 +638,10 @@ T += [
 ("Jogada não encontrada. O link pode ter sido apagado.", "Play not found. The link may have been deleted.", "Jugada no encontrada. Es posible que el enlace se haya borrado.", "Schema non trovato. Il link potrebbe essere stato eliminato."),
 ("Abrir o Pitchside", "Open Pitchside", "Abrir Pitchside", "Apri Pitchside"),
 ]
+
+T += [
+("Dica: no iPad, adicione o Pitchside à Tela de Início (botão Compartilhar → Adicionar à Tela de Início). Assim ele abre sem barra do navegador e a tela cheia não fecha ao arrastar.",
+ "Tip: on iPad, add Pitchside to your Home Screen (Share button → Add to Home Screen). It then opens without the browser bar and full screen won't close while you drag.",
+ "Consejo: en el iPad, añade Pitchside a la pantalla de inicio (botón Compartir → Añadir a pantalla de inicio). Así se abre sin la barra del navegador y la pantalla completa no se cierra al arrastrar.",
+ "Suggerimento: su iPad, aggiungi Pitchside alla schermata Home (pulsante Condividi → Aggiungi alla schermata Home). Si aprirà senza la barra del browser e lo schermo intero non si chiuderà mentre trascini."),
+]
