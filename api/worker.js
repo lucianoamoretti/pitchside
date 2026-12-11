@@ -22,7 +22,7 @@ function cors(req, env) {
   return {
     'Access-Control-Allow-Origin': ok ? (o || '*') : allowed[0],
     'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization,Content-Type',
+    'Access-Control-Allow-Headers': 'Authorization,Content-Type,X-Teams',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -61,11 +61,27 @@ const label = u => (u && (u.name || u.email)) || 'Conta';
 // ---- Vários times por conta: lista em teams:<uid> = {list:[{id,name,c}], cur}. O time 'main' usa as chaves antigas. ----
 const MAX_TEAMS = 20;
 const ownKeys = (uid, id) => id === 'main' ? { stateKey: 'state:' + uid, playPre: 'play:' + uid + ':' } : { stateKey: 'xstate:' + uid + ':' + id, playPre: 'xplay:' + uid + ':' + id + ':' };
-async function teamsGet(env, uid) { const r = await kget(env, 'teams:' + uid); return r && Array.isArray(r.list) && r.list.length ? r : { list: [{ id: 'main', name: '', c: null }], cur: null }; }
+// O KV pode devolver uma cópia antiga por alguns segundos depois de gravar. O app manda a última lista que recebeu
+// (com o carimbo 'at'); se a do KV for mais velha, vale a do app. Só afeta as chaves da própria conta.
+const okTid = id => id === 'main' || /^[0-9a-f]{12}$/.test(id);
+function parseHint(req) {
+  try {
+    const raw = req.headers.get('X-Teams'); if (!raw || raw.length > 6000) return null;
+    const o = JSON.parse(decodeURIComponent(raw)), at = Number(o.at) || 0;
+    const list = (Array.isArray(o.list) ? o.list : []).filter(x => x && okTid(String(x.id))).slice(0, MAX_TEAMS).map(x => ({ id: String(x.id), name: okName(x.name), c: okColor(x.c) }));
+    const cur = o.cur === 'shared' || (typeof o.cur === 'string' && list.some(x => x.id === o.cur)) ? o.cur : null;
+    return at && list.length && list[0].id === 'main' ? { list, cur, at } : null;
+  } catch (e) { return null; }
+}
+async function teamsGet(env, me) {
+  const r = await kget(env, 'teams:' + me.id), kv = r && Array.isArray(r.list) && r.list.length ? r : null, h = me.hint;
+  const best = h && (!kv || (kv.at || 0) < h.at) ? h : kv;
+  return best ? { list: best.list.map(x => ({ ...x })), cur: best.cur, at: best.at || 0 } : { list: [{ id: 'main', name: '', c: null }], cur: null, at: 0 };
+}
 const okColor = c => typeof c === 'string' && c.length <= 40 ? c : null;
 const okName = n => String(n || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
 async function workspace(env, me) {
-  const u = await kget(env, 'uid:' + me.id), tl = await teamsGet(env, me.id);
+  const u = await kget(env, 'uid:' + me.id), tl = await teamsGet(env, me);
   let t = null;
   if (u && u.team) { t = await kfresh(env, 'team:' + u.team); if (!(t && (t.owner === me.id || (t.members || []).includes(me.id)))) t = null; }
   const own = !!t && t.owner === me.id, src = t && (t.src || 'main');
@@ -79,9 +95,9 @@ async function workspace(env, me) {
 async function teamsOut(env, w) {
   const list = w.tl.list.map(x => ({ id: x.id, name: x.name || '', c: x.c || null, ...(w.mown && (w.mteam.src || 'main') === x.id ? { shared: true, c: w.mteam.c || x.c || null } : {}) }));
   if (w.mt && !w.mown) list.push({ id: 'shared', name: w.mteam.name || '', c: w.mteam.c || null, guest: true, ownerLabel: label(await kget(env, 'uid:' + w.mteam.owner)) });
-  return { list, cur: w.cur };
+  return { list, cur: w.cur, at: w.tl.at || 0 };
 }
-const teamsPut = (env, uid, tl, cur) => kput(env, 'teams:' + uid, { list: tl.list, cur });
+async function teamsPut(env, me, tl, cur) { const at = Math.max(Date.now(), (tl.at || 0) + 1), v = { list: tl.list.map(x => ({ id: x.id, name: x.name || '', c: x.c || null })), cur, at }; await kput(env, 'teams:' + me.id, v); me.hint = v; tl.at = at; tl.cur = cur; }
 async function listKeys(env, pre, max = 5000) { const keys = []; let cur; do { const r = await env.KV.list({ prefix: pre, cursor: cur }); keys.push(...r.keys.map(k => k.name)); cur = r.list_complete ? null : r.cursor; } while (cur && keys.length < max); return keys; }
 // O KV demora até ~1 min para listar chaves novas; um índice por pasta de jogadas deixa a lista certa na hora.
 const pixGet = async (env, pre) => ((await kget(env, 'pix:' + pre)) || {}).ids || [];
@@ -231,7 +247,7 @@ export default {
         return json(h, { name: v.name, state: v.state, created: v.created });
       }
 
-      const me = await auth(req, env);
+      const me = await auth(req, env); if (me) me.hint = parseHint(req);
       if (!me) return err(h, 401, 'Sessão expirada. Entre de novo.');
 
       if (p === '/me' && req.method === 'GET') return json(h, { user: { email: me.email, name: me.name } });
@@ -293,7 +309,7 @@ export default {
         await kput(env, w.stateKey, { state: b.state, updated: now, by: me.id });
         const c = okColor(b.state.myC);
         if (w.tid) { if (c && w.team.c !== c) { const t = await kget(env, 'team:' + w.tid); if (t) await kput(env, 'team:' + w.tid, { ...t, c }); } }
-        else { const e = w.tl.list.find(x => x.id === w.cur); if (e && c && (e.c !== c || w.tl.cur !== w.cur)) { e.c = c; await teamsPut(env, me.id, w.tl, w.cur); } }
+        else { const e = w.tl.list.find(x => x.id === w.cur); if (e && c && (e.c !== c || w.tl.cur !== w.cur)) { e.c = c; await teamsPut(env, me, w.tl, w.cur); } }
         return json(h, { ok: true, updated: now, team: w.tid });
       }
 
@@ -310,7 +326,7 @@ export default {
         const st = await kget(env, w.stateKey);
         if (st) await kput(env, 'tstate:' + tid, { state: st.state, updated: now, by: me.id });
         await copyPrefix(env, w.playPre, 'tplay:' + tid + ':');
-        if (w.tl.cur !== w.cur) await teamsPut(env, me.id, w.tl, w.cur);
+        if (w.tl.cur !== w.cur) await teamsPut(env, me, w.tl, w.cur);
         await kput(env, 'team:' + tid, t); await kput(env, 'invite:' + code, { tid }); await bumpPv(env, tid);
         await kput(env, 'uid:' + me.id, { ...w.u, team: tid });
         return json(h, { team: await teamInfo(env, me, tid, t) }, 201);
@@ -335,12 +351,12 @@ export default {
         const inv = code && await kget(env, 'invite:' + code), t = inv && await kget(env, 'team:' + inv.tid);
         if (!t) return err(h, 404, 'Convite inválido ou expirado. Peça um link novo.');
         const w = await workspace(env, me);
-        if (w.mt === inv.tid) { if (!w.mown) await teamsPut(env, me.id, w.tl, 'shared'); return json(h, { team: await teamInfo(env, me, inv.tid, t) }); }
+        if (w.mt === inv.tid) { if (!w.mown) await teamsPut(env, me, w.tl, 'shared'); return json(h, { team: await teamInfo(env, me, inv.tid, t) }); }
         if (w.mt && w.mown) return err(h, 409, 'Você já compartilha o seu time. Pare de compartilhar antes de entrar em outro.');
         if (t.members.length >= MAX_MEMBERS) return err(h, 409, 'Esse time já está com o número máximo de pessoas.');
         if (w.mt) { w.mteam.members = w.mteam.members.filter(x => x !== me.id); await kput(env, 'team:' + w.mt, w.mteam); }
         t.members.push(me.id); await kput(env, 'team:' + inv.tid, t);
-        await kput(env, 'uid:' + me.id, { ...w.u, team: inv.tid }); await teamsPut(env, me.id, w.tl, 'shared');
+        await kput(env, 'uid:' + me.id, { ...w.u, team: inv.tid }); await teamsPut(env, me, w.tl, 'shared');
         return json(h, { team: await teamInfo(env, me, inv.tid, t) });
       }
       if (p === '/team/leave' && req.method === 'POST') {
@@ -349,7 +365,7 @@ export default {
         if (w.mown) return err(h, 400, 'Você criou esse time. Use Parar de compartilhar.');
         w.mteam.members = w.mteam.members.filter(x => x !== me.id); await kput(env, 'team:' + w.mt, w.mteam);
         const u = { ...w.u }; delete u.team; await kput(env, 'uid:' + me.id, u);
-        if (w.tl.cur === 'shared' || w.cur === 'shared') await teamsPut(env, me.id, w.tl, w.tl.list[0].id);
+        if (w.tl.cur === 'shared' || w.cur === 'shared') await teamsPut(env, me, w.tl, w.tl.list[0].id);
         return json(h, { ok: true });
       }
       const tm = p.match(/^\/team\/members\/([a-f0-9]{24})$/);
@@ -366,20 +382,20 @@ export default {
         const b = await body(req, 2_000), w = await workspace(env, me);
         if (w.tl.list.length >= MAX_TEAMS) return err(h, 409, 'Limite de ' + MAX_TEAMS + ' times por conta.');
         const id = hex(rnd(6)); w.tl.list.push({ id, name: okName(b.name), c: okColor(b.c) });
-        await teamsPut(env, me.id, w.tl, id);
+        await teamsPut(env, me, w.tl, id);
         return json(h, await teamsOut(env, await workspace(env, me)), 201);
       }
       if (p === '/teams/cur' && req.method === 'PUT') {
         const b = await body(req, 2_000), w = await workspace(env, me), id = String(b.id || '');
         if (!(id === 'shared' ? w.mt && !w.mown : w.tl.list.some(x => x.id === id))) return err(h, 404, 'Time não encontrado.');
-        await teamsPut(env, me.id, w.tl, id);
+        await teamsPut(env, me, w.tl, id);
         return json(h, await teamsOut(env, await workspace(env, me)));
       }
       const tt = p.match(/^\/teams\/([a-z0-9]{1,16})$/);
       if (tt && req.method === 'PATCH') {
         const b = await body(req, 2_000), w = await workspace(env, me), e = w.tl.list.find(x => x.id === tt[1]);
         if (!e) return err(h, 404, 'Time não encontrado.');
-        e.name = okName(b.name); await teamsPut(env, me.id, w.tl, w.tl.cur);
+        e.name = okName(b.name); await teamsPut(env, me, w.tl, w.tl.cur);
         if (w.mown && (w.mteam.src || 'main') === e.id) await kput(env, 'team:' + w.mt, { ...w.mteam, name: e.name });
         return json(h, await teamsOut(env, await workspace(env, me)));
       }
@@ -391,7 +407,7 @@ export default {
         const k = ownKeys(me.id, tt[1]);
         await Promise.all([k.stateKey, 'pix:' + k.playPre, ...(await playKeys(env, k.playPre))].map(x => env.KV.delete(x)));
         w.tl.list.splice(i, 1);
-        await teamsPut(env, me.id, w.tl, w.cur === tt[1] ? w.tl.list[0].id : w.cur);
+        await teamsPut(env, me, w.tl, w.cur === tt[1] ? w.tl.list[0].id : w.cur);
         return json(h, await teamsOut(env, await workspace(env, me)));
       }
       if (p === '/plays' && req.method === 'GET') {

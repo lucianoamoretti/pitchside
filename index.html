@@ -767,8 +767,11 @@ const API=(localStorage.getItem('pitchside-api')||'https://pitchside-api.lushiri
 const inClaude=!!window.claude?.use;
 let acct=null;try{acct=JSON.parse(localStorage.getItem(KA)||'null')}catch(e){}
 let pushT=0,pushing=false,online=true,quiet=false,team=null,stV=0,stPv=0,teams=null,tEdit=null,switching=false;const KI='pitchside-invite';
+// O servidor pode ler uma cópia antiga da lista de times logo depois de mudar; mandamos a nossa (com o carimbo) e nunca trocamos por uma mais velha.
+function setTeams(t){if(t&&Array.isArray(t.list)&&!(teams&&(t.at||0)<(teams.at||0)))teams=t}
+const teamsHdr=()=>acct&&teams&&teams.at?{'X-Teams':encodeURIComponent(JSON.stringify({at:teams.at,cur:teams.cur,list:teams.list.filter(x=>!x.guest).map(x=>({id:x.id,name:x.name||'',c:x.c||null}))}))}:{};
 async function api(method,path,body){
-  const r=await fetch(API+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(acct?{Authorization:'Bearer '+acct.token}:{})},body:body?JSON.stringify(body):undefined});
+  const r=await fetch(API+path,{method,headers:{...(body?{'Content-Type':'application/json'}:{}),...(acct?{Authorization:'Bearer '+acct.token}:{}),...teamsHdr()},body:body?JSON.stringify(body):undefined});
   let d={};try{d=await r.json()}catch(e){}
   if(r.status==401&&acct&&path!='/login'){localOut();toast('Sua sessão expirou. Entre de novo para continuar salvando na conta.')}
   if(!r.ok)throw Object.assign(new Error(d.error||'Erro '+r.status),{status:r.status,data:d});
@@ -794,11 +797,11 @@ function teamsPop(){const list=teams?teams.list:[{id:'main',name:''}],cur=teams?
     if(tEdit==x.id)return form(x.id,x.name||'','Nome do time','Salvar');
     return`<div class="tmr${on?' on':''}"><button class="tms" data-tsel="${esc(x.id)}" aria-pressed="${on}"><i class="dot big" style="background:${cbg(c)}"></i><span><b>${esc(tName(x))}</b>${x.guest?`<small>${esc(T('Compartilhado por'))} ${esc(x.ownerLabel||'')}</small>`:x.shared?`<small>${esc(T('Compartilhado'))}</small>`:''}</span>${on?'<i class="ck"></i>':''}</button>${teams&&!x.guest?`<button class="btn x" data-tren="${esc(x.id)}" aria-label="${esc(T('Renomear'))}" title="${esc(T('Renomear'))}"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l.8-3.2L12 3.6l2.4 2.4-8.2 8.2z"/></svg></button>`:''}${teams&&(x.guest||(own>1&&!x.shared))?`<button class="btn x" data-tdel="${esc(x.id)}" aria-label="${esc(T(x.guest?'Sair do time':'Apagar time'))}" title="${esc(T(x.guest?'Sair do time':'Apagar time'))}">×</button>`:''}</div>`}).join('');
   return['Seus times',`<div class="tmlist">${rows}</div>${tEdit=='new'?form('new','','Nome do novo time','Criar'):`<button class="tmadd" data-tadd><span>+</span>${esc(T('Adicionar novo time'))}</button>`}`]}
-function tpRender(){const p=$('spop');if(p.hidden||popK!='teams')return;const[t,h]=teamsPop();p.innerHTML=`<div class="th"><b>${esc(t)}</b><button class="btn x" data-close aria-label="Fechar">×</button></div>${h}`;const i=$('tm-in');if(i){i.focus();i.select()}}
+function tpRender(){const p=$('spop');if(p.hidden||popK!='teams')return;const[t,h]=teamsPop();p.innerHTML=`<div class="th"><b>${esc(t)}</b><button class="btn x" data-close aria-label="Fechar">×</button></div>${h}`;spFit();const i=$('tm-in');if(i){i.focus({preventScroll:true});i.select()}}
 async function tFlush(){clearTimeout(pushT);for(let i=0;i<50&&pushing;i++)await new Promise(r=>setTimeout(r,100));if(localStorage.getItem(KD)=='1')await pushState()}
 async function tGo(op){if(!online){toast(T('Sem internet. Conecte para trocar de time.'));return}
   await tFlush();switching=true;
-  try{if(op)teams=await op();team=null;await wsSwitch();toast(`${T('Time selecionado:')} ${tName(curTeam())}`)}
+  try{if(op)setTeams(await op());team=null;await wsSwitch();toast(`${T('Time selecionado:')} ${tName(curTeam())}`)}
   catch(e){toast(T(e.status?e.message:'Não deu para trocar de time agora. Tente de novo.'))}finally{switching=false;tpickUI()}}
 async function teamsClick(b){
   if(!acct){spopClose();toast(T('Para ter mais de um time, entre na sua conta.'));showWelcome();return}
@@ -810,10 +813,10 @@ async function teamsClick(b){
   if(x.guest){spopClose();teamAct('leave');return}
   if(!confirm(`${T('Apagar o time')} "${tName(x)}"? ${T('O elenco, a tática e as jogadas dele serão apagados. Isso não pode ser desfeito.')}`))return;
   if(id==teams.cur){spopClose();await tGo(()=>api('DELETE','/teams/'+id));return}
-  try{teams=await api('DELETE','/teams/'+id);tpRender()}catch(e){toast(T(e.status?e.message:'Não deu para fazer isso agora. Tente de novo.'))}}
+  try{setTeams(await api('DELETE','/teams/'+id));tpRender()}catch(e){toast(T(e.status?e.message:'Não deu para fazer isso agora. Tente de novo.'))}}
 async function teamsSubmit(k,v){v=v.trim().slice(0,40);
   if(k=='new'){if(!v){$('tm-in').focus();return}tEdit=null;spopClose();await tGo(()=>api('POST','/teams',{name:v}));return}
-  try{teams=await api('PATCH','/teams/'+k,{name:v});tEdit=null;tpRender();tpickUI()}catch(e){toast(T(e.status?e.message:'Não deu para fazer isso agora. Tente de novo.'))}}
+  try{setTeams(await api('PATCH','/teams/'+k,{name:v}));tEdit=null;tpRender();tpickUI()}catch(e){toast(T(e.status?e.message:'Não deu para fazer isso agora. Tente de novo.'))}}
 let pollBusy=false;
 async function pollTeam(){if(!acct||!team||switching||pollBusy||document.hidden||!online)return;pollBusy=true;
   try{const d=await api('GET','/state'+(stV?'?since='+stV:''));
@@ -855,7 +858,7 @@ async function syncAcct(first,isNew,fresh){
     const list=(pl.plays||[]).map(v=>{try{const s=JSON.parse(v.json);if(!s||!s.mode||!s.my)return null;return{id:v.id,name:String(v.name||'Jogada'),t:+v.t||0,s,up:true,...(v.f?{f:String(v.f).slice(0,40)}:{})}}catch(e){return null}}).filter(Boolean);
     const ids=new Set(list.map(x=>x.id)),pend=saved.filter(x=>!ids.has(x.id)&&(first||!x.up));
     pend.forEach(x=>{x.up=false;upload(x);list.push(x)});
-    saved=list.sort((a,b)=>b.t-a.t);storeSaved();try{teams=await api('GET','/teams')}catch(e){}tpickUI();setCloud('acct');setOnline(true);if(st.team)await teamLoad();side();fsbar();acctUI();if(localStorage.getItem(KI))processInvite();
+    saved=list.sort((a,b)=>b.t-a.t);storeSaved();try{setTeams(await api('GET','/teams'))}catch(e){}tpickUI();setCloud('acct');setOnline(true);if(st.team)await teamLoad();side();fsbar();acctUI();if(localStorage.getItem(KI))processInvite();
   }catch(e){if(e.status==401)return;setCloud('local');setOnline(false);acctUI()}
 }
 function localOut(){acct=null;cloud=null;team=null;teams=null;tEdit=null;stV=0;stPv=0;try{localStorage.removeItem(KA);localStorage.removeItem(KD);localStorage.removeItem(K);localStorage.removeItem(KS)}catch(e){}
@@ -1450,8 +1453,8 @@ $('spop').addEventListener('click',e=>{if(e.target.closest('[data-close]')){spop
 $('spop').addEventListener('submit',e=>{const f=e.target.closest('[data-tform]');if(!f)return;e.preventDefault();teamsSubmit(f.dataset.tform,$('tm-in').value)});
 $('tpick').addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b)spopOpen(b)});
 document.addEventListener('pointerdown',e=>{if(!$('spop').hidden&&!e.target.closest('#spop,[data-pop]'))spopClose()},true);
-addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('spop').hidden)spopClose()});addEventListener('resize',()=>{if(!$('spop').hidden)spopClose()});
-$('side').addEventListener('scroll',()=>{if(!$('spop').hidden)spopClose()},{passive:true});$('plbtn2').addEventListener('click',pick);$('plpop').addEventListener('click',pick);$('tpop').addEventListener('click',e=>{const t=e.target.closest('[data-f]');pick(e);if(t)$('tpop').hidden=true});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('spop').hidden)spopClose()});let spW=innerWidth;const spTyping=()=>$('spop').contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);const spFit=()=>{const p=$('spop');if(p.hidden)return;const r=p.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height:innerHeight;if(r.bottom>vh-12)p.style.top=Math.max(12,vh-12-r.height)+'px'};addEventListener('resize',()=>{const w=innerWidth,ch=w!=spW;spW=w;if($('spop').hidden)return;if(ch&&!spTyping())spopClose();else spFit()});window.visualViewport&&visualViewport.addEventListener('resize',()=>{if(spTyping())spFit()});
+$('side').addEventListener('scroll',()=>{if(!$('spop').hidden&&!spTyping())spopClose()},{passive:true});$('plbtn2').addEventListener('click',pick);$('plpop').addEventListener('click',pick);$('tpop').addEventListener('click',e=>{const t=e.target.closest('[data-f]');pick(e);if(t)$('tpop').hidden=true});
 let tTeam='op';
 const openT=t=>{$('plpop').hidden=true;const same=tTeam==t&&!$('tpop').hidden;tTeam=t;fsbar();$('tpop').hidden=same};
 $('tg-tac').addEventListener('click',()=>openT('op'));$('tg-col').addEventListener('click',()=>openT('col'));$('tg-mtac').addEventListener('click',()=>openT('my'));$('fsbar').addEventListener('click',pick);
