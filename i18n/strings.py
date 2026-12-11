@@ -877,3 +877,8 @@ T += [
     ('Movida para a pasta', 'Moved to folder', 'Movida a la carpeta', 'Spostato nella cartella'),
     ('Jogada tirada da pasta.', 'Play removed from the folder.', 'Jugada sacada de la carpeta.', 'Schema tolto dalla cartella.'),
 ]
+
+# Setas em curva
+T += [
+    ('Arraste os jogadores. Toque duas vezes em um jogador para mostrar para onde ele vai. Toque numa seta para apagar ou arraste para curvar.', 'Drag the players. Double-tap a player to show where they go. Tap an arrow to delete it, or drag it to curve it.', 'Arrastra a los jugadores. Toca dos veces un jugador para indicar a dónde va. Toca una flecha para borrarla o arrástrala para curvarla.', 'Trascina i giocatori. Tocca due volte un giocatore per indicare dove va. Tocca una freccia per eliminarla o trascinala per curvarla.'),
+]
