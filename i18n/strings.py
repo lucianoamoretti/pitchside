@@ -645,3 +645,9 @@ T += [
  "Consejo: en el iPad, añade Pitchside a la pantalla de inicio (botón Compartir → Añadir a pantalla de inicio). Así se abre sin la barra del navegador y la pantalla completa no se cierra al arrastrar.",
  "Suggerimento: su iPad, aggiungi Pitchside alla schermata Home (pulsante Condividi → Aggiungi alla schermata Home). Si aprirà senza la barra del browser e lo schermo intero non si chiuderà mentre trascini."),
 ]
+
+T += [
+("Time e ajustes", "Team & settings", "Equipo y ajustes", "Squadra e impostazioni"),
+]
+
+T += [("Time", "Team", "Equipo", "Squadra")]
