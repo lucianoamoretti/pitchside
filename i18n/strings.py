@@ -799,3 +799,41 @@ T += [
  ("Esse time já está com o número máximo de pessoas.","This team already has the maximum number of people.","Este equipo ya tiene el número máximo de personas.","Questa squadra ha già il numero massimo di persone."),
  ("Você criou esse time. Use Parar de compartilhar.","You created this team. Use Stop sharing.","Creaste este equipo. Usa Dejar de compartir.","Hai creato questa squadra. Usa Smetti di condividere."),
 ]
+
+# Vários times por conta
+T += [
+    ('Time selecionado', 'Selected team', 'Equipo seleccionado', 'Squadra selezionata'),
+    ('de', 'by', 'de', 'di'),
+    ('compartilhado', 'shared', 'compartido', 'condivisa'),
+    ('Compartilhado por', 'Shared by', 'Compartido por', 'Condivisa da'),
+    ('Compartilhado', 'Shared', 'Compartido', 'Condivisa'),
+    ('Renomear', 'Rename', 'Cambiar nombre', 'Rinomina'),
+    ('Apagar time', 'Delete team', 'Borrar equipo', 'Elimina squadra'),
+    ('Nome do time', 'Team name', 'Nombre del equipo', 'Nome della squadra'),
+    ('Nome do novo time', 'New team name', 'Nombre del nuevo equipo', 'Nome della nuova squadra'),
+    ('Criar', 'Create', 'Crear', 'Crea'),
+    ('Seus times', 'Your teams', 'Tus equipos', 'Le tue squadre'),
+    ('Adicionar novo time', 'Add new team', 'Agregar nuevo equipo', 'Aggiungi nuova squadra'),
+    ('Sem internet. Conecte para trocar de time.', 'No internet. Connect to switch teams.', 'Sin internet. Conéctate para cambiar de equipo.', 'Nessuna connessione. Connettiti per cambiare squadra.'),
+    ('Time selecionado:', 'Team selected:', 'Equipo seleccionado:', 'Squadra selezionata:'),
+    ('Não deu para trocar de time agora. Tente de novo.', "Couldn't switch teams right now. Try again.", 'No se pudo cambiar de equipo ahora. Inténtalo de nuevo.', 'Impossibile cambiare squadra ora. Riprova.'),
+    ('Para ter mais de um time, entre na sua conta.', 'To have more than one team, sign in to your account.', 'Para tener más de un equipo, entra en tu cuenta.', 'Per avere più di una squadra, accedi al tuo account.'),
+    ('Não deu para carregar seus times agora. Tente de novo.', "Couldn't load your teams right now. Try again.", 'No se pudieron cargar tus equipos ahora. Inténtalo de nuevo.', 'Impossibile caricare le tue squadre ora. Riprova.'),
+    ('Apagar o time', 'Delete the team', '¿Borrar el equipo', 'Eliminare la squadra'),
+    ('O elenco, a tática e as jogadas dele serão apagados. Isso não pode ser desfeito.', "Its squad, formation and plays will be deleted. This can't be undone.", 'Se borrarán su plantilla, su táctica y sus jugadas. No se puede deshacer.', 'Rosa, modulo e schemi verranno eliminati. Non si può annullare.'),
+    ('Time não encontrado.', 'Team not found.', 'Equipo no encontrado.', 'Squadra non trovata.'),
+    ('Você precisa ter pelo menos um time.', 'You need at least one team.', 'Necesitas al menos un equipo.', 'Devi avere almeno una squadra.'),
+    ('Esse time está compartilhado. Pare de compartilhar antes de apagar.', 'This team is shared. Stop sharing before deleting it.', 'Este equipo está compartido. Deja de compartirlo antes de borrarlo.', 'Questa squadra è condivisa. Smetti di condividerla prima di eliminarla.'),
+    ('Você já compartilha outro time. Pare de compartilhar aquele antes.', 'You already share another team. Stop sharing that one first.', 'Ya compartes otro equipo. Deja de compartir ese primero.', "Condividi già un'altra squadra. Smetti prima di condividere quella."),
+    ('Você está no time de outra pessoa. Saia dele antes de compartilhar um time seu.', "You're in someone else's team. Leave it before sharing one of yours.", 'Estás en el equipo de otra persona. Sal de él antes de compartir uno tuyo.', "Sei nella squadra di un'altra persona. Esci prima di condividerne una tua."),
+    ('Limite de 20 times por conta.', 'Limit of 20 teams per account.', 'Límite de 20 equipos por cuenta.', 'Limite di 20 squadre per account.'),
+]
+
+# Liga/desliga do modo partida
+T += [
+    ('Ligado', 'On', 'Activado', 'Attivo'),
+    ('Desligado', 'Off', 'Desactivado', 'Disattivo'),
+    ('Placar, tempo e substituições no topo da tela.', 'Score, clock and substitutions at the top of the screen.', 'Marcador, tiempo y cambios en la parte superior de la pantalla.', 'Punteggio, tempo e sostituzioni in alto sullo schermo.'),
+    ('Modo partida ligado. O placar fica no topo da tela.', 'Match mode on. The scoreboard is at the top of the screen.', 'Modo partido activado. El marcador está en la parte superior de la pantalla.', 'Modalità partita attiva. Il punteggio è in alto sullo schermo.'),
+    ('Desligar o modo partida? O placar e o tempo desta partida serão apagados.', "Turn off match mode? This match's score and clock will be cleared.", '¿Desactivar el modo partido? Se borrarán el marcador y el tiempo de este partido.', 'Disattivare la modalità partita? Punteggio e tempo di questa partita verranno cancellati.'),
+]

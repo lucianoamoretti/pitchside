@@ -21,7 +21,7 @@ function cors(req, env) {
   const ok = !allowed.length || allowed.includes(o) || o.startsWith('http://localhost') || o === 'null';
   return {
     'Access-Control-Allow-Origin': ok ? (o || '*') : allowed[0],
-    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
@@ -58,14 +58,30 @@ async function auth(req, env) {
 const MAX_MEMBERS = 10;
 const kfresh = (env, k) => env.KV.get(k, { type: 'json', cacheTtl: 30 });
 const label = u => (u && (u.name || u.email)) || 'Conta';
+// ---- Vários times por conta: lista em teams:<uid> = {list:[{id,name,c}], cur}. O time 'main' usa as chaves antigas. ----
+const MAX_TEAMS = 20;
+const ownKeys = (uid, id) => id === 'main' ? { stateKey: 'state:' + uid, playPre: 'play:' + uid + ':' } : { stateKey: 'xstate:' + uid + ':' + id, playPre: 'xplay:' + uid + ':' + id + ':' };
+async function teamsGet(env, uid) { const r = await kget(env, 'teams:' + uid); return r && Array.isArray(r.list) && r.list.length ? r : { list: [{ id: 'main', name: '', c: null }], cur: null }; }
+const okColor = c => typeof c === 'string' && c.length <= 40 ? c : null;
+const okName = n => String(n || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
 async function workspace(env, me) {
-  const u = await kget(env, 'uid:' + me.id);
-  if (u && u.team) {
-    const t = await kfresh(env, 'team:' + u.team);
-    if (t && (t.owner === me.id || (t.members || []).includes(me.id))) return { tid: u.team, team: t, u, stateKey: 'tstate:' + u.team, playPre: 'tplay:' + u.team + ':' };
-  }
-  return { tid: null, team: null, u, stateKey: 'state:' + me.id, playPre: 'play:' + me.id + ':' };
+  const u = await kget(env, 'uid:' + me.id), tl = await teamsGet(env, me.id);
+  let t = null;
+  if (u && u.team) { t = await kfresh(env, 'team:' + u.team); if (!(t && (t.owner === me.id || (t.members || []).includes(me.id)))) t = null; }
+  const own = !!t && t.owner === me.id, src = t && (t.src || 'main');
+  let cur = tl.cur;
+  if (cur == null) cur = t ? (own ? src : 'shared') : tl.list[0].id;
+  if (cur === 'shared' ? !(t && !own) : !tl.list.some(x => x.id === cur)) cur = tl.list[0].id;
+  const base = { u, tl, cur, mt: t ? u.team : null, mteam: t, mown: own };
+  if (t && (cur === 'shared' || (own && src === cur))) return { ...base, tid: u.team, team: t, stateKey: 'tstate:' + u.team, playPre: 'tplay:' + u.team + ':' };
+  return { ...base, tid: null, team: null, ...ownKeys(me.id, cur) };
 }
+async function teamsOut(env, w) {
+  const list = w.tl.list.map(x => ({ id: x.id, name: x.name || '', c: x.c || null, ...(w.mown && (w.mteam.src || 'main') === x.id ? { shared: true, c: w.mteam.c || x.c || null } : {}) }));
+  if (w.mt && !w.mown) list.push({ id: 'shared', name: w.mteam.name || '', c: w.mteam.c || null, guest: true, ownerLabel: label(await kget(env, 'uid:' + w.mteam.owner)) });
+  return { list, cur: w.cur };
+}
+const teamsPut = (env, uid, tl, cur) => kput(env, 'teams:' + uid, { list: tl.list, cur });
 async function listKeys(env, pre, max = 5000) { const keys = []; let cur; do { const r = await env.KV.list({ prefix: pre, cursor: cur }); keys.push(...r.keys.map(k => k.name)); cur = r.list_complete ? null : r.cursor; } while (cur && keys.length < max); return keys; }
 // O KV demora até ~1 min para listar chaves novas; um índice por pasta de jogadas deixa a lista certa na hora.
 const pixGet = async (env, pre) => ((await kget(env, 'pix:' + pre)) || {}).ids || [];
@@ -81,10 +97,11 @@ async function endTeam(env, tid, t, copyBackTo) {
   // Encerra o compartilhamento: devolve o time ao dono (se pedido) e tira todos do time.
   if (copyBackTo) {
     const st = await kget(env, 'tstate:' + tid);
-    if (st) await kput(env, 'state:' + copyBackTo, { state: st.state, updated: Date.now() });
-    for (const k of await playKeys(env, 'play:' + copyBackTo + ':')) await env.KV.delete(k);
-    await env.KV.delete('pix:play:' + copyBackTo + ':');
-    await copyPrefix(env, 'tplay:' + tid + ':', 'play:' + copyBackTo + ':');
+    const ok = ownKeys(copyBackTo, t.src || 'main');
+    if (st) await kput(env, ok.stateKey, { state: st.state, updated: Date.now() });
+    for (const k of await playKeys(env, ok.playPre)) await env.KV.delete(k);
+    await env.KV.delete('pix:' + ok.playPre);
+    await copyPrefix(env, 'tplay:' + tid + ':', ok.playPre);
   }
   for (const id of [t.owner, ...(t.members || [])]) { const u = await kget(env, 'uid:' + id); if (u && u.team === tid) { delete u.team; await kput(env, 'uid:' + id, u); } }
   const del = ['team:' + tid, 'tstate:' + tid, 'tpv:' + tid, 'pix:tplay:' + tid + ':', ...(await playKeys(env, 'tplay:' + tid + ':'))];
@@ -230,8 +247,11 @@ export default {
       if (p === '/account' && req.method === 'DELETE') {
         // Apaga a conta e tudo o que foi salvo nela: dados, jogadas, logins com Google/Facebook e a sessão.
         const w = await workspace(env, me);
-        if (w.tid && w.team.owner === me.id) await endTeam(env, w.tid, w.team, null);
-        else if (w.tid) { w.team.members = w.team.members.filter(x => x !== me.id); await kput(env, 'team:' + w.tid, w.team); }
+        if (w.mt && w.mown) await endTeam(env, w.mt, w.mteam, null);
+        else if (w.mt) { w.mteam.members = w.mteam.members.filter(x => x !== me.id); await kput(env, 'team:' + w.mt, w.mteam); }
+        const xdel = ['teams:' + me.id];
+        for (const x of w.tl.list) if (x.id !== 'main') { const k = ownKeys(me.id, x.id); xdel.push(k.stateKey, 'pix:' + k.playPre, ...(await playKeys(env, k.playPre))); }
+        await Promise.all(xdel.map(k => env.KV.delete(k)));
         const u = await kget(env, 'uid:' + me.id), del = ['uid:' + me.id, 'state:' + me.id, 'sess:' + me.token, 'pix:play:' + me.id + ':', ...(await playKeys(env, 'play:' + me.id + ':'))];
         if (u && u.email) { const r = await kget(env, 'email:' + u.email); if (r && r.uid === me.id) del.push('email:' + u.email); }
         for (const pre of ['play:' + me.id + ':', 'myshare:' + me.id + ':', 'oauth:']) {
@@ -271,6 +291,9 @@ export default {
         const w = await workspace(env, me), now = Date.now();
         if (w.tid && b.base) { const cur = await kfresh(env, w.stateKey); if (cur && cur.updated !== +b.base) return json(h, { conflict: true, state: cur.state, updated: cur.updated, team: w.tid }, 409); }
         await kput(env, w.stateKey, { state: b.state, updated: now, by: me.id });
+        const c = okColor(b.state.myC);
+        if (w.tid) { if (c && w.team.c !== c) { const t = await kget(env, 'team:' + w.tid); if (t) await kput(env, 'team:' + w.tid, { ...t, c }); } }
+        else { const e = w.tl.list.find(x => x.id === w.cur); if (e && c && (e.c !== c || w.tl.cur !== w.cur)) { e.c = c; await teamsPut(env, me.id, w.tl, w.cur); } }
         return json(h, { ok: true, updated: now, team: w.tid });
       }
 
@@ -281,10 +304,13 @@ export default {
       if (p === '/team' && req.method === 'POST') {
         const w = await workspace(env, me);
         if (w.tid) return json(h, { team: await teamInfo(env, me, w.tid, w.team) });
-        const tid = hex(rnd(10)), code = newCode(), now = Date.now(), t = { owner: me.id, members: [], code, created: now };
-        const st = await kget(env, 'state:' + me.id);
+        if (w.mt) return err(h, 409, w.mown ? 'Você já compartilha outro time. Pare de compartilhar aquele antes.' : 'Você está no time de outra pessoa. Saia dele antes de compartilhar um time seu.');
+        const e = w.tl.list.find(x => x.id === w.cur) || {};
+        const tid = hex(rnd(10)), code = newCode(), now = Date.now(), t = { owner: me.id, members: [], code, created: now, src: w.cur, name: e.name || '', c: e.c || null };
+        const st = await kget(env, w.stateKey);
         if (st) await kput(env, 'tstate:' + tid, { state: st.state, updated: now, by: me.id });
-        await copyPrefix(env, 'play:' + me.id + ':', 'tplay:' + tid + ':');
+        await copyPrefix(env, w.playPre, 'tplay:' + tid + ':');
+        if (w.tl.cur !== w.cur) await teamsPut(env, me.id, w.tl, w.cur);
         await kput(env, 'team:' + tid, t); await kput(env, 'invite:' + code, { tid }); await bumpPv(env, tid);
         await kput(env, 'uid:' + me.id, { ...w.u, team: tid });
         return json(h, { team: await teamInfo(env, me, tid, t) }, 201);
@@ -309,20 +335,21 @@ export default {
         const inv = code && await kget(env, 'invite:' + code), t = inv && await kget(env, 'team:' + inv.tid);
         if (!t) return err(h, 404, 'Convite inválido ou expirado. Peça um link novo.');
         const w = await workspace(env, me);
-        if (w.tid === inv.tid) return json(h, { team: await teamInfo(env, me, inv.tid, t) });
-        if (w.tid && w.team.owner === me.id) return err(h, 409, 'Você já compartilha o seu time. Pare de compartilhar antes de entrar em outro.');
-        if (w.tid) { w.team.members = w.team.members.filter(x => x !== me.id); await kput(env, 'team:' + w.tid, w.team); }
+        if (w.mt === inv.tid) { if (!w.mown) await teamsPut(env, me.id, w.tl, 'shared'); return json(h, { team: await teamInfo(env, me, inv.tid, t) }); }
+        if (w.mt && w.mown) return err(h, 409, 'Você já compartilha o seu time. Pare de compartilhar antes de entrar em outro.');
         if (t.members.length >= MAX_MEMBERS) return err(h, 409, 'Esse time já está com o número máximo de pessoas.');
+        if (w.mt) { w.mteam.members = w.mteam.members.filter(x => x !== me.id); await kput(env, 'team:' + w.mt, w.mteam); }
         t.members.push(me.id); await kput(env, 'team:' + inv.tid, t);
-        await kput(env, 'uid:' + me.id, { ...w.u, team: inv.tid });
+        await kput(env, 'uid:' + me.id, { ...w.u, team: inv.tid }); await teamsPut(env, me.id, w.tl, 'shared');
         return json(h, { team: await teamInfo(env, me, inv.tid, t) });
       }
       if (p === '/team/leave' && req.method === 'POST') {
         const w = await workspace(env, me);
-        if (!w.tid) return json(h, { ok: true });
-        if (w.team.owner === me.id) return err(h, 400, 'Você criou esse time. Use Parar de compartilhar.');
-        w.team.members = w.team.members.filter(x => x !== me.id); await kput(env, 'team:' + w.tid, w.team);
+        if (!w.mt) return json(h, { ok: true });
+        if (w.mown) return err(h, 400, 'Você criou esse time. Use Parar de compartilhar.');
+        w.mteam.members = w.mteam.members.filter(x => x !== me.id); await kput(env, 'team:' + w.mt, w.mteam);
         const u = { ...w.u }; delete u.team; await kput(env, 'uid:' + me.id, u);
+        if (w.tl.cur === 'shared' || w.cur === 'shared') await teamsPut(env, me.id, w.tl, w.tl.list[0].id);
         return json(h, { ok: true });
       }
       const tm = p.match(/^\/team\/members\/([a-f0-9]{24})$/);
@@ -334,6 +361,39 @@ export default {
         return json(h, { team: await teamInfo(env, me, w.tid, w.team) });
       }
 
+      if (p === '/teams' && req.method === 'GET') return json(h, await teamsOut(env, await workspace(env, me)));
+      if (p === '/teams' && req.method === 'POST') {
+        const b = await body(req, 2_000), w = await workspace(env, me);
+        if (w.tl.list.length >= MAX_TEAMS) return err(h, 409, 'Limite de ' + MAX_TEAMS + ' times por conta.');
+        const id = hex(rnd(6)); w.tl.list.push({ id, name: okName(b.name), c: okColor(b.c) });
+        await teamsPut(env, me.id, w.tl, id);
+        return json(h, await teamsOut(env, await workspace(env, me)), 201);
+      }
+      if (p === '/teams/cur' && req.method === 'PUT') {
+        const b = await body(req, 2_000), w = await workspace(env, me), id = String(b.id || '');
+        if (!(id === 'shared' ? w.mt && !w.mown : w.tl.list.some(x => x.id === id))) return err(h, 404, 'Time não encontrado.');
+        await teamsPut(env, me.id, w.tl, id);
+        return json(h, await teamsOut(env, await workspace(env, me)));
+      }
+      const tt = p.match(/^\/teams\/([a-z0-9]{1,16})$/);
+      if (tt && req.method === 'PATCH') {
+        const b = await body(req, 2_000), w = await workspace(env, me), e = w.tl.list.find(x => x.id === tt[1]);
+        if (!e) return err(h, 404, 'Time não encontrado.');
+        e.name = okName(b.name); await teamsPut(env, me.id, w.tl, w.tl.cur);
+        if (w.mown && (w.mteam.src || 'main') === e.id) await kput(env, 'team:' + w.mt, { ...w.mteam, name: e.name });
+        return json(h, await teamsOut(env, await workspace(env, me)));
+      }
+      if (tt && req.method === 'DELETE') {
+        const w = await workspace(env, me), i = w.tl.list.findIndex(x => x.id === tt[1]);
+        if (i < 0) return err(h, 404, 'Time não encontrado.');
+        if (w.tl.list.length < 2) return err(h, 400, 'Você precisa ter pelo menos um time.');
+        if (w.mown && (w.mteam.src || 'main') === tt[1]) return err(h, 409, 'Esse time está compartilhado. Pare de compartilhar antes de apagar.');
+        const k = ownKeys(me.id, tt[1]);
+        await Promise.all([k.stateKey, 'pix:' + k.playPre, ...(await playKeys(env, k.playPre))].map(x => env.KV.delete(x)));
+        w.tl.list.splice(i, 1);
+        await teamsPut(env, me.id, w.tl, w.cur === tt[1] ? w.tl.list[0].id : w.cur);
+        return json(h, await teamsOut(env, await workspace(env, me)));
+      }
       if (p === '/plays' && req.method === 'GET') {
         const pre = (await workspace(env, me)).playPre, keys = await playKeys(env, pre);
         const vals = await Promise.all(keys.slice(0, MAX_PLAYS).map(k => kget(env, k)));
