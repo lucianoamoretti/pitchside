@@ -981,3 +981,12 @@ T += [
     ('Novo campeonato', 'New competition', 'Nuevo campeonato', 'Nuovo campionato'),
     ('próximo', 'next', 'próximo', 'prossima'),
 ]
+
+# Voltar e lista completa
+T += [
+    ('Já jogados', 'Played', 'Jugados', 'Giocate'),
+    ('A jogar', 'To play', 'Por jugar', 'Da giocare'),
+    ('Jogo em andamento', 'Game in progress', 'Partido en curso', 'Partita in corso'),
+    ('Voltar para o jogo', 'Back to the game', 'Volver al partido', 'Torna alla partita'),
+    ('Voltar para os jogos', 'Back to the games', 'Volver a los partidos', 'Torna alle partite'),
+]
