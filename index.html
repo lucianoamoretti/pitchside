@@ -1298,7 +1298,7 @@ function side(){
     :`<div class="rr bn"><span class="pos">RES</span><input type="text" class="num" id="num-${i}" data-i="${i}" data-k="0" value="${esc(r[0])}" inputmode="numeric" aria-label="Número"><input type="text" id="nm-${i}" data-i="${i}" data-k="1" value="${esc(r[1])}" aria-label="Nome"><select id="sw-${i}" data-swap="${i}" aria-label="Substituir"><option value="">Entra no lugar de</option>${starters}</select></div>`;
   const sl=saved.length?saved.map((j,k)=>`<li><button class="ld" data-load="${k}">${esc(j.name)}<span>${MODES[j.s.mode].label} · ${esc(j.s.myF)} x ${esc(j.s.opF)} · ${j.s.arrows.length} setas</span></button><button class="x" data-del="${k}" aria-label="Apagar jogada">×</button></li>`).join(''):'<li class="empty">Nenhuma jogada salva ainda.</li>';
   $('side').innerHTML=`
-  <section class="wide mtsec"><h2>Modo partida</h2>
+  <section class="wide mtsec">
   ${mOn()?`<button class="btn mtoff" data-moff>${esc(T('Desativar modo partida'))}</button>`:`<button class="pk" data-mon><svg class="pki" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="10" r="6.5"/><path d="M9 6.5V10l2.2 1.6M7 1.5h4"/></svg><b>${esc(T('Ativar modo partida'))}</b></button>`}
   </section><section class="wide"><h2>Modo de jogo</h2>
   <button class="pk" data-pop="mode"><b>${M.label}</b><span>${M.sub}</span><i class="cv"></i></button>
