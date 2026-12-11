@@ -672,3 +672,8 @@ T += [
  ("Desenhe ou escolha uma jogada para gravar o vídeo.","Draw or pick a play to record the video.","Dibuja o elige una jugada para grabar el video.","Disegna o scegli una giocata per registrare il video."),
  ("Este navegador não grava vídeo. Tente no Chrome ou Safari atualizado.","This browser can't record video. Try an up-to-date Chrome or Safari.","Este navegador no graba video. Prueba con Chrome o Safari actualizado.","Questo browser non registra video. Prova con Chrome o Safari aggiornati."),
 ]
+
+T += [
+ ("Fora do campo","Off the pitch","Fuera del campo","Fuori dal campo"),
+ ("Menu","Menu","Menú","Menu"),
+]
