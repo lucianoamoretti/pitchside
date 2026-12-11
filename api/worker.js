@@ -404,7 +404,7 @@ export default {
         const b = await body(req, MAX_PLAY);
         if (typeof b.json !== 'string') return err(h, 400, 'Dados inválidos.');
         const w = await workspace(env, me);
-        await kput(env, w.playPre + pm[1], { id: pm[1], name: String(b.name || 'Jogada').slice(0, 120), mode: +b.mode || null, t: +b.t || Date.now(), json: b.json });
+        await kput(env, w.playPre + pm[1], { id: pm[1], name: String(b.name || 'Jogada').slice(0, 120), mode: +b.mode || null, t: +b.t || Date.now(), json: b.json, f: String(b.f || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) || undefined });
         const ids = await pixGet(env, w.playPre); if (!ids.includes(pm[1])) await pixSet(env, w.playPre, [...ids, pm[1]]);
         if (w.tid) await bumpPv(env, w.tid);
         return json(h, { ok: true });

@@ -858,3 +858,22 @@ T += [
     ('Fechar controles', 'Close controls', 'Cerrar controles', 'Chiudi controlli'),
     ('Controle da animação', 'Animation controls', 'Control de la animación', "Controlli dell'animazione"),
 ]
+
+# Organizar jogadas
+T += [
+    ('Todas', 'All', 'Todas', 'Tutte'),
+    ('Sem pasta', 'No folder', 'Sin carpeta', 'Senza cartella'),
+    ('Buscar jogada', 'Search plays', 'Buscar jugada', 'Cerca schema'),
+    ('Nome da pasta', 'Folder name', 'Nombre de la carpeta', 'Nome della cartella'),
+    ('Escolha uma pasta ou digite um nome novo. Deixe vazio para tirar da pasta.', 'Pick a folder or type a new name. Leave empty to remove it from the folder.', 'Elige una carpeta o escribe un nombre nuevo. Déjalo vacío para sacarla de la carpeta.', 'Scegli una cartella o scrivi un nome nuovo. Lascia vuoto per toglierlo dalla cartella.'),
+    ('Mais opções', 'More options', 'Más opciones', 'Altre opzioni'),
+    ('Duplicar', 'Duplicate', 'Duplicar', 'Duplica'),
+    ('Mover para pasta', 'Move to folder', 'Mover a carpeta', 'Sposta in cartella'),
+    ('Apagar', 'Delete', 'Borrar', 'Elimina'),
+    ('Nenhuma jogada encontrada.', 'No plays found.', 'No se encontraron jugadas.', 'Nessuno schema trovato.'),
+    ('cópia', 'copy', 'copia', 'copia'),
+    ('Jogada duplicada:', 'Play duplicated:', 'Jugada duplicada:', 'Schema duplicato:'),
+    ('Apagar a jogada', 'Delete the play', '¿Borrar la jugada', 'Eliminare lo schema'),
+    ('Movida para a pasta', 'Moved to folder', 'Movida a la carpeta', 'Spostato nella cartella'),
+    ('Jogada tirada da pasta.', 'Play removed from the folder.', 'Jugada sacada de la carpeta.', 'Schema tolto dalla cartella.'),
+]
