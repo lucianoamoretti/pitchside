@@ -679,3 +679,5 @@ T += [
  ("Cor do meu time","My team's colour","Color de mi equipo","Colore della mia squadra"),
  ("Cor do adversário","Opponent's colour","Color del rival","Colore dell'avversario"),
 ]
+
+T += [("Times brasileiros","Brazilian clubs","Clubes brasileños","Club brasiliani")]
