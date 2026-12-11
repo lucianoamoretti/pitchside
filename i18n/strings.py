@@ -693,3 +693,22 @@ T += [
  ("Branco com faixas verdes","White with green bands","Blanco con franjas verdes","Bianco con fasce verdi"),
  ("Preto com faixa diagonal branca","Black with a white diagonal sash","Negro con banda diagonal blanca","Nero con fascia diagonale bianca"),
 ]
+
+T += [
+ ("Azul-celeste","Sky blue","Celeste","Celeste"),
+ ("Grená","Maroon","Granate","Granata"),
+ ("Listrado vermelho e preto","Red and black stripes","Rayas rojas y negras","Strisce rosse e nere"),
+ ("Listrado azul e preto","Blue and black stripes","Rayas azules y negras","Strisce blu e nere"),
+ ("Listrado azul e grená","Blue and maroon stripes","Rayas azules y granates","Strisce blu e granata"),
+ ("Listrado vermelho e branco","Red and white stripes","Rayas rojas y blancas","Strisce rosse e bianche"),
+ ("Listrado azul e branco","Blue and white stripes","Rayas azules y blancas","Strisce blu e bianche"),
+ ("Listrado celeste e branco","Sky blue and white stripes","Rayas celestes y blancas","Strisce celesti e bianche"),
+ ("Listrado amarelo e preto","Yellow and black stripes","Rayas amarillas y negras","Strisce gialle e nere"),
+ ("Metade amarela e metade vermelha","Yellow and red halves","Mitad amarilla y mitad roja","Metà giallo e metà rosso"),
+ ("Azul-marinho com faixa vertical vermelha","Navy with a red vertical stripe","Azul marino con franja vertical roja","Blu navy con fascia verticale rossa"),
+ ("Branco com faixa vertical vermelha","White with a red vertical stripe","Blanco con franja vertical roja","Bianco con fascia verticale rossa"),
+ ("Listras horizontais verdes e brancas","Green and white hoops","Franjas horizontales verdes y blancas","Strisce orizzontali verdi e bianche"),
+ ("Listras horizontais azuis e brancas","Blue and white hoops","Franjas horizontales azules y blancas","Strisce orizzontali blu e bianche"),
+ ("Azul com faixa amarela","Blue with a yellow band","Azul con franja amarilla","Blu con fascia gialla"),
+ ("Branco com faixa diagonal vermelha","White with a red diagonal sash","Blanco con banda diagonal roja","Bianco con fascia diagonale rossa"),
+]
