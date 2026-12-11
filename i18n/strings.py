@@ -656,3 +656,19 @@ T += [
  ("Sem internet. O app continua funcionando e salva neste aparelho.","No internet. The app keeps working and saves on this device.","Sin internet. La app sigue funcionando y guarda en este dispositivo.","Nessuna connessione. L'app continua a funzionare e salva su questo dispositivo."),
  ("Sincroniza sozinho quando a conexão voltar.","It syncs automatically when you're back online.","Se sincroniza sola cuando vuelva la conexión.","Si sincronizza da sola quando torna la connessione."),
 ]
+
+T += [
+ ("Exportar","Export","Exportar","Esporta"),
+ ("Vídeo da jogada","Play video","Video de la jugada","Video della giocata"),
+ ("sem jogada","no play yet","sin jugada","nessuna giocata"),
+ ("Imagem (PNG)","Image (PNG)","Imagen (PNG)","Immagine (PNG)"),
+ ("Gravando vídeo…","Recording video…","Grabando video…","Registrazione video…"),
+ ("Vídeo pronto","Video ready","Video listo","Video pronto"),
+ ("Imagem pronta","Image ready","Imagen lista","Immagine pronta"),
+ ("PDF pronto","PDF ready","PDF listo","PDF pronto"),
+ ("Compartilhar","Share","Compartir","Condividi"),
+ ("Baixar","Download","Descargar","Scarica"),
+ ("Não deu para exportar agora. Tente de novo.","Couldn't export right now. Please try again.","No se pudo exportar ahora. Inténtalo de nuevo.","Impossibile esportare ora. Riprova."),
+ ("Desenhe ou escolha uma jogada para gravar o vídeo.","Draw or pick a play to record the video.","Dibuja o elige una jugada para grabar el video.","Disegna o scegli una giocata per registrare il video."),
+ ("Este navegador não grava vídeo. Tente no Chrome ou Safari atualizado.","This browser can't record video. Try an up-to-date Chrome or Safari.","Este navegador no graba video. Prueba con Chrome o Safari actualizado.","Questo browser non registra video. Prova con Chrome o Safari aggiornati."),
+]
