@@ -56,8 +56,11 @@ svg text{font-family:"Barlow Condensed",Barlow,sans-serif;pointer-events:none}
 .ov>*{pointer-events:auto}
 .ov.t{top:12px;align-items:flex-start}
 .ov.b{bottom:12px;align-items:center}
-.bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:26px;align-items:center;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-radius:26px;align-items:center;max-width:100%}
 .grp{display:flex;gap:2px;flex:none}
+.bar .btn{padding:0 11px;gap:6px}
+.bar .grp.ed{display:contents}
+.bar .btn.io{padding:0;width:44px;justify-content:center}.bar .io .lbl{display:none}
 .sep{width:1px;align-self:stretch;margin:6px 4px;background:var(--line);flex:none}
 .sp{flex:1}
 .btn{min-height:44px;padding:0 15px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;display:inline-flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;flex:none;transition:background .15s}
@@ -376,8 +379,8 @@ html.phone .welc .lang-w{top:10px;right:10px}
           <button class="btn gl" id="tg-col"><i class="dot" id="tg-c1"></i><i class="dot" id="tg-c2"></i>Cores</button>
         </div>
         <span class="sep"></span>
-        <div class="grp">
-          <button class="btn" id="undo">Desfazer</button>
+        <div class="grp ed">
+          <button class="btn ic io" id="undo" aria-label="Desfazer" title="Desfazer"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4 2.5 7.5 6 11"/><path d="M3 7.5h7.5a4.5 4.5 0 0 1 0 9H8"/></svg><span class="lbl">Desfazer</span></button>
           <button class="btn" id="clear">Limpar setas</button>
           <button class="btn" id="reset">Reposicionar</button>
           <button class="btn" id="tg-giz"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l1-4 8-8 3 3-8 8z"/><path d="M10.5 4.5l3 3"/></svg>Giz</button>
@@ -391,7 +394,7 @@ html.phone .welc .lang-w{top:10px;right:10px}
         <button class="btn gl ic" id="share" hidden><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v9"/><path d="M5.5 5.5 9 2l3.5 3.5"/><path d="M4 8.5H3v7h12v-7h-1"/></svg>Compartilhar jogada</button>
         <button class="btn gl ic no-p" id="export"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="10" height="10" rx="2"/><path d="m12 8 4-2.5v7L12 10"/></svg>Exportar</button>
         <button class="btn gl ic no-p" id="plbtn2"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h12M3 9h12M3 14h7"/></svg>Jogadas</button>
-        <button class="btn gl ic no-p" id="present"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg>Tela cheia</button>
+        <button class="btn gl ic no-p io" id="present" aria-label="Tela cheia" title="Tela cheia"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg><span class="lbl">Tela cheia</span></button>
       </div>
     </div>
     <div class="ov b" id="ovb">
